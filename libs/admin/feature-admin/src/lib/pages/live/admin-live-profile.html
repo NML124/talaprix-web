@@ -27,14 +27,21 @@
   @if (loading()) {
   <div class="workbook-inline-status" role="status">Chargement du profil…</div>
   } @else {
-  <form class="form-stack p-5" (submit)="$event.preventDefault(); save()">
+  <p class="muted small">
+    Saisissez une nouvelle valeur pour la remplacer. Un champ vide reste
+    inchangé.
+  </p>
+  <form
+    autocomplete="off"
+    class="form-stack p-5"
+    (submit)="$event.preventDefault(); save()"
+  >
     <label class="field"
-      >Nom
+      >Nouveau nom
       <input
         type="text"
         name="name"
         maxlength="150"
-        required
         [ngModel]="name()"
         (ngModelChange)="name.set($event)"
       />
@@ -44,7 +51,7 @@
       <input type="email" [value]="email()" readonly />
     </label>
     <label class="field"
-      >Téléphone
+      >Nouveau téléphone
       <input
         type="tel"
         name="phone"
