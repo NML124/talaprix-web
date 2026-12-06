@@ -30,6 +30,7 @@ import { AuthBrandPanel } from './auth-brand-panel';
     AuthBrandPanel,
   ],
   templateUrl: './users-feature-auth.html',
+  styleUrl: './auth-private.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UsersFeatureAuth {

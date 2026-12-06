@@ -1,3 +1,37 @@
+@if(privatePortal()) {
+<section class="tp-hero" aria-labelledby="tp-auth-brand-title">
+  <div class="tp-glow tp-glow--sky" aria-hidden="true"></div>
+  <div class="tp-glow tp-glow--yellow" aria-hidden="true"></div>
+  <div class="tp-glow tp-glow--mint" aria-hidden="true"></div>
+  <img
+    class="tp-wave"
+    src="/admin-assets/auth/vague.svg"
+    alt=""
+    aria-hidden="true"
+  />
+  <div class="tp-motif-wrap">
+    <div class="tp-motif">
+      <img
+        class="tp-motif-art"
+        src="/admin-assets/auth/motif.svg"
+        alt=""
+        aria-hidden="true"
+      />
+      <img
+        class="tp-motif-logo"
+        src="/admin-assets/logo-talaprix.png"
+        alt="Logo TalaPrix"
+      />
+    </div>
+  </div>
+  <div class="tp-hero-text">
+    <h1 id="tp-auth-brand-title">Les bons prix,<br />au bon endroit.</h1>
+    <p>
+      Comparez les offres des boutiques de Kinshasa et choisissez en confiance.
+    </p>
+  </div>
+</section>
+} @else {
 <aside class="auth-brand-panel" aria-labelledby="auth-brand-title">
   <div class="auth-brand-content">
     <div class="auth-brand-masthead">
@@ -64,3 +98,5 @@
     </footer>
   </div>
 </aside>
+
+}
