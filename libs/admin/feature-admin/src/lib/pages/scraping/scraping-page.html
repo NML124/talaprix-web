@@ -39,8 +39,7 @@
     >
       <tp-scraping-pilot-sheet />
     </section>
-    }
-
+    } @else {
     <tp-scraping-watch-status />
 
     @if (overviewError()) {
@@ -128,7 +127,9 @@
       @case ('media') { <tp-scraping-media-sheet /> } @case ('review') {
       <tp-scraping-candidates-sheet mode="review" /> } @case ('publication') {
       <tp-scraping-publication-sheet /> } @case ('journal') {
-      <tp-scraping-journal-sheet /> } }
+      <tp-scraping-journal-sheet /> } @case ('pilot') {
+      <tp-scraping-pilot-sheet /> } }
     </div>
+    }
   </div>
 </div>

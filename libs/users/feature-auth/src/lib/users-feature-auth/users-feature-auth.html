@@ -83,7 +83,7 @@
               <svg
                 lucideMail
                 size="17"
-                class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#82918c]"
+                class="pointer-events-none shrink-0 text-[#82918c]"
                 aria-hidden="true"
               ></svg>
               <input
@@ -93,7 +93,7 @@
                 autocomplete="email"
                 placeholder="vous@exemple.com"
                 [(ngModel)]="email"
-                class="h-12 w-full rounded-[14px] border border-[#d4dfdb] bg-white pl-11 pr-4 text-base text-[#1d2b27] outline-none transition placeholder:text-[#9aa7a2] hover:border-[#9dbbb2] focus:border-[#009f88] focus:ring-4 focus:ring-[#009f88]/10 lg:text-sm"
+                class="h-full min-w-0 flex-1 rounded-none border-0 bg-transparent p-0 text-base text-[#1d2b27] outline-none transition placeholder:text-[#9aa7a2] hover:border-transparent focus:border-transparent focus:ring-0 lg:text-sm"
                 [class.border-red-400]="!!error()"
               />
             </div>
