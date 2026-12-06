@@ -11,21 +11,15 @@
       </p>
     </div>
     <div class="flex items-center gap-3">
-      @if(compact()) {<a
-        class="text-sm text-[var(--brand)] underline underline-offset-4"
-        routerLink="/admin/scraping"
-        >Voir le suivi</a
-      >}
       <button
         type="button"
-        class="tp-btn tp-btn--secondary"
+        class="tp-btn tp-btn--secondary workbook-refresh"
         [disabled]="loading()"
         [attr.aria-busy]="loading()"
         (click)="load()"
         aria-label="Actualiser le suivi de la veille"
-      >
-        {{loading() ? 'Actualisation…' : 'Actualiser'}}
-      </button>
+        title="Actualiser"
+      ></button>
     </div>
   </header>
   @if(error()) {
@@ -99,12 +93,12 @@
       role="progressbar"
       aria-label="Progression en attente de mesure"
     ></div>
-    <p class="mt-2 mb-0 text-xs text-[var(--text-2)]">
+    <p class="workbook-watch-caption text-xs text-[var(--text-2)]">
       La progression sera affichée dès réception des compteurs du serveur.
     </p>
     }
   </div>
-  <div class="mt-4 grid min-w-0 gap-3 sm:grid-cols-2">
+  <div class="mt-4 min-w-0">
     <section
       class="min-w-0 rounded-2xl border border-[var(--line)] p-4"
       aria-label="Budget quotidien TalaPrix"
@@ -115,10 +109,19 @@
           >{{usd(s.budget.cap_usd)}} max.</span
         >
       </div>
-      <div class="mt-3 flex items-baseline gap-2">
-        <span class="text-xl font-medium tabular-nums"
-          >{{usd(s.budget.remaining_usd)}}</span
-        ><span class="text-xs text-[var(--text-2)]">encore disponibles</span>
+      <div class="mt-4">
+        <p
+          class="m-0 flex flex-wrap items-baseline gap-2 text-xl font-medium tabular-nums"
+          aria-label="Budget engagé et restant"
+        >
+          <span>{{budgetAmount(s.budget.accounted_usd)}}</span>
+          <span class="text-base font-normal text-[var(--text-3)]">/</span>
+          <span>{{budgetAmount(s.budget.remaining_usd)}}</span>
+          <span class="text-xs font-normal text-[var(--text-2)]">USD</span>
+        </p>
+        <p class="workbook-budget-label text-xs text-[var(--text-2)]">
+          Engagés / Restants
+        </p>
       </div>
       <div
         class="mt-3 h-1.5 overflow-hidden rounded-full bg-[var(--input-bg)]"
@@ -129,8 +132,8 @@
           [style.width.%]="budgetPercent()"
         ></div>
       </div>
-      <p class="mt-2 mb-0 text-xs text-[var(--text-2)]">
-        {{usd(s.budget.accounted_usd)}} engagés, réservations incluses.
+      <p class="workbook-watch-caption text-xs text-[var(--text-2)]">
+        Réservations incluses.
       </p>
       @if(!s.budget.enabled) {
       <p class="mt-2 mb-0 text-xs text-[var(--warning)]">
@@ -143,67 +146,20 @@
       </p>
       }
     </section>
-    <section
-      class="min-w-0 rounded-2xl border border-[var(--line)] p-4"
-      aria-label="Disponibilité Apify"
-    >
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h3 class="m-0 text-sm font-medium">Compte Apify</h3>
-        <span class="tp-badge tp-badge--gray"
-          >{{s.apify?.state === 'available' ? 'Marge disponible' :
-          s.apify?.state === 'exhausted' ? 'Limite atteinte' : 'À
-          vérifier'}}</span
-        >
-      </div>
-      @if(s.apify; as apify) { @if(apify.state === 'available' || apify.state
-      === 'exhausted') {
-      <div class="mt-3 flex items-baseline gap-2">
-        <span class="text-xl font-medium tabular-nums"
-          >{{usd(apify.remaining_usd ?? 0)}}</span
-        ><span class="text-xs text-[var(--text-2)]">avant la limite Apify</span>
-      </div>
-      <p class="mt-2 mb-0 text-xs text-[var(--text-2)]">
-        {{usd(apify.used_usd ?? 0)}} utilisés / {{usd(apify.limit_usd ?? 0)}}
-        sur la période.
-      </p>
-      } @else {
-      <p class="mt-3 mb-0 text-sm text-[var(--text-2)]">
-        Disponibilité Apify inconnue. Le budget TalaPrix n’est pas le solde
-        Apify.
-      </p>
-      } @if(apify.checked_at) {
-      <p class="mt-2 mb-0 text-xs text-[var(--text-3)]">
-        Vérifié à {{apify.checked_at | date:'HH:mm'}}.
-      </p>
-      } } @else {
-      <p class="mt-3 mb-0 text-sm text-[var(--text-2)]">
-        Disponibilité Apify inconnue. Le budget TalaPrix n’est pas le solde
-        Apify.
-      </p>
-      } @if(s.apify?.state === 'exhausted') {
-      <p
-        class="mt-3 mb-0 rounded-xl bg-[var(--surface-muted)] p-3 text-sm text-[var(--warning)]"
-        role="status"
-      >
-        Crédit ou limite Apify épuisé : vérifiez la facturation dans Apify pour
-        reprendre les collectes sociales.
-      </p>
-      } @if(s.apify_blocked_at) {
-      <p class="mt-3 mb-0 text-sm text-[var(--warning)]" role="status">
-        Dernière collecte refusée pour crédit ou paiement Apify. Vérifiez le
-        compte Apify.
-      </p>
-      }
-      <a
-        class="mt-3 inline-block text-xs text-[var(--brand)] underline underline-offset-4"
-        href="https://console.apify.com/billing"
-        target="_blank"
-        rel="noopener noreferrer"
-        >Ouvrir la facturation Apify</a
-      >
-    </section>
   </div>
-  @if(s.activity; as a) {
+  @if(s.apify?.state === 'exhausted') {
+  <p
+    class="mt-3 mb-0 rounded-xl bg-[var(--surface-muted)] p-3 text-sm text-[var(--warning)]"
+    role="status"
+  >
+    Crédit ou limite Apify épuisé : les collectes sociales nécessitent un crédit
+    disponible.
+  </p>
+  } @else if(s.apify_blocked_at) {
+  <p class="mt-3 mb-0 text-sm text-[var(--warning)]" role="status">
+    Dernière collecte refusée pour crédit ou paiement Apify.
+  </p>
+  } @if(s.activity; as a) {
   <div class="mt-4 grid gap-3 text-xs text-[var(--text-2)] sm:grid-cols-3">
     <div>
       <span class="block text-[var(--text-3)]">Dernier contrôle de prix</span

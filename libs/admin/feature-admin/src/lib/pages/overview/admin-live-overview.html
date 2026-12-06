@@ -16,8 +16,6 @@
       ></button>
     </tp-admin-page-header>
 
-    <tp-scraping-watch-status [compact]="true" />
-
     @if (status() === 'error') {
     <div class="tp-alert" role="alert">
       <span>Chargement impossible. {{ error() }}</span>

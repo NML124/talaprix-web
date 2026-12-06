@@ -46,8 +46,8 @@ nouvelle politique récurrente. Le rattachement de la boutique et de ses canaux 
 
 ## Carte de veille
 
-La même carte apparaît dans la vue d’ensemble et dans Scraping, avec les couleurs
-et la police du dashboard. Elle est actualisée toutes les 30 secondes lorsque la
+La carte apparaît uniquement dans Scraping, avec les couleurs et la police du
+dashboard. Elle est actualisée toutes les 30 secondes lorsque la
 page est visible, ainsi qu’au retour sur la page ; **Actualiser** permet une lecture
 immédiate. Elle n’engage aucun coût fournisseur et ne déclenche aucune collecte.
 

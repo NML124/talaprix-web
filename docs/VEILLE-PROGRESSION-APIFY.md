@@ -8,12 +8,19 @@ avec un dénominateur nul, aucun pourcentage n’est inventé. Le contrôle term
 ne pas avoir produit de prix exploitable. Les compteurs repartent chaque jour,
 selon Europe/Paris, et le parc inscrit peut évoluer.
 
-Deux encarts séparent le budget TalaPrix du jour (plafond inchangé à 1 USD et
-réservations incluses) de la marge avant limite d’usage Apify. Cette marge n’est
-pas présentée comme un solde bancaire. Le compte Apify peut être disponible, limité
-ou inconnu. L’alerte de limite ou de paiement n’est pas confondue avec une erreur de
-connexion ou avec l’enveloppe quotidienne TalaPrix épuisée. La facturation s’ouvre
-sur la console Apify sans rechargement ni modification de compte.
+L’encart Compte Apify, son état « À vérifier », les montants et le lien de
+facturation sont retirés à la demande de l’admin. Le budget TalaPrix du jour reste
+visible sur toute la largeur, sous la forme « 0,40 / 0,60 USD », avec
+les libellés « Engagés / Restants ». Les légendes sous les barres sont espacées
+de 16 px. Une alerte ponctuelle demeure uniquement lorsqu’une
+limite Apify ou un refus de paiement est effectivement signalé ; aucune mention
+« disponibilité inconnue » n’encombre la carte.
+
+Le bouton d’actualisation utilise la classe partagée `workbook-refresh`, comme
+celui du haut de la page. Son icône est remplacée par le même indicateur tournant
+pendant la requête réelle, puis revient à son état normal à la fin. Le bouton
+reste nommé pour les lecteurs d’écran, désactivé pendant le chargement, et respecte
+la préférence de réduction des animations via le style commun existant.
 
 Le détail reprend les dernières observations et la prochaine collecte. Le footer
 est raccourci ; les cartes héritent du thème et de la police du dashboard. Elles
@@ -28,7 +35,14 @@ Sans ce backend, la carte indique que les compteurs sont en attente et que la
 disponibilité Apify est inconnue.
 
 Tests Angular (progression, zéro cible, vrai 100 %, erreurs et compte épuisé/inconnu),
-lint et compilation admin réussis. Playwright a vérifié 44 captures à 1440 et 390 px,
+lint et compilation admin réussis. Playwright a vérifié 48 captures à 1440 et 390 px,
 en clair/sombre, ainsi que l’actualisation et les erreurs. Les appels des tests sont
 interceptés avec une session synthétique. Aucun vrai lancement de collecte ne sert
 à vérifier l’interface.
+
+La carte est désormais réservée à la page Scraping et retirée de la vue d’ensemble.
+Les titres du panneau admin utilisent Google Sans, le texte Google Sans Text,
+chargés par le service officiel Google Fonts avec display=swap et une pile de
+repli commune. Les styles restent limités à `.admin-app` et ne changent pas
+la police du web client ou de la page de connexion. Les polices monospaces utiles
+aux identifiants techniques sont conservées.

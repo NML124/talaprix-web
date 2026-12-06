@@ -5,23 +5,20 @@ import {
   computed,
   DestroyRef,
   inject,
-  input,
   PLATFORM_ID,
   signal,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { ScrapingReviewApi } from './scraping-review-api';
 import { watchSnapshot, type AutomationStatus } from './scraping-watch.models';
 
 @Component({
   selector: 'tp-scraping-watch-status',
   host: { class: 'block min-w-0' },
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe],
   templateUrl: './scraping-watch-status.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScrapingWatchStatus {
-  readonly compact = input(false);
   readonly #api = inject(ScrapingReviewApi);
   readonly status = signal<AutomationStatus | null>(null);
   readonly loading = signal(false);
@@ -92,6 +89,13 @@ export class ScrapingWatchStatus {
 
   number(value: number): string {
     return new Intl.NumberFormat('fr-FR').format(value);
+  }
+
+  budgetAmount(value: number): string {
+    return new Intl.NumberFormat('fr-FR', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(value);
   }
 
   usd(value: number): string {

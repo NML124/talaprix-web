@@ -1067,3 +1067,11 @@
     animation: none;
   }
 }
+
+.admin-app tp-scraping-watch-status .workbook-watch-caption {
+  margin: 16px 0 0;
+  line-height: 1.6;
+}
+.admin-app tp-scraping-watch-status .workbook-budget-label {
+  margin: 6px 0 0;
+}

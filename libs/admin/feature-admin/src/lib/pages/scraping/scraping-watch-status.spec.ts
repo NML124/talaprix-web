@@ -69,8 +69,17 @@ describe('read-only watch status', () => {
         ?.getAttribute('aria-valuenow'),
     ).toBe('26');
     expect(fixture.nativeElement.textContent).toContain('10 canaux programmés');
+    const budget = fixture.nativeElement.querySelector(
+      '[aria-label="Budget engagé et restant"]',
+    );
+    expect(budget.textContent).toContain('0,40');
+    expect(budget.textContent).toContain('0,60');
+    expect(fixture.nativeElement.textContent).toContain('Engagés / Restants');
+    expect(fixture.nativeElement.textContent).not.toContain(
+      'encore disponibles',
+    );
     expect(fixture.nativeElement.textContent).toContain(
-      'réservations incluses',
+      'Réservations incluses',
     );
     api.automation.mockResolvedValue({
       ...snapshot,
@@ -162,13 +171,44 @@ describe('read-only watch status', () => {
     });
     await fixture.componentInstance.load();
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain(
+    expect(fixture.nativeElement.textContent).not.toContain('Compte Apify');
+    expect(fixture.nativeElement.textContent).not.toContain(
       'Disponibilité Apify inconnue',
     );
     expect(
-      fixture.nativeElement.querySelector('[aria-label="Disponibilité Apify"]')
-        ?.textContent,
-    ).not.toContain('18,77');
+      fixture.nativeElement.querySelector(
+        'a[href="https://console.apify.com/billing"]',
+      ),
+    ).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('[aria-label="Disponibilité Apify"]'),
+    ).toBeNull();
+  });
+  it('uses the shared refresh icon and remains busy until the actual refresh finishes', async () => {
+    const fixture = await render();
+    let finish!: (value: unknown) => void;
+    api.automation.mockReturnValueOnce(
+      new Promise((resolve) => (finish = resolve)),
+    );
+    const button = fixture.nativeElement.querySelector(
+      'button',
+    ) as HTMLButtonElement;
+    expect(button.classList.contains('workbook-refresh')).toBe(true);
+    expect(button.textContent?.trim()).toBe('');
+    expect(button.getAttribute('aria-label')).toBe(
+      'Actualiser le suivi de la veille',
+    );
+    button.click();
+    fixture.detectChanges();
+    expect(button.disabled).toBe(true);
+    expect(button.getAttribute('aria-busy')).toBe('true');
+    await fixture.componentInstance.load();
+    expect(api.automation).toHaveBeenCalledTimes(2);
+    finish(snapshot);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(button.disabled).toBe(false);
+    expect(button.getAttribute('aria-busy')).toBe('false');
   });
   it('does not show 100 percent until every distinct registered offer was checked', async () => {
     api.automation.mockResolvedValue({
