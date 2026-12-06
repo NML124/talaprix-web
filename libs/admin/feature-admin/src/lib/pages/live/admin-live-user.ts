@@ -38,6 +38,7 @@ export class AdminLiveUser implements OnInit {
   readonly saved = output<void>();
   readonly #functions = inject(SupabaseFunctions);
   readonly loading = signal(true);
+  readonly available = signal(false);
   readonly saving = signal(false);
   readonly error = signal('');
   readonly name = signal('');
@@ -54,36 +55,26 @@ export class AdminLiveUser implements OnInit {
   readonly performanceTo = signal(daysAgo(0));
   readonly shopName = signal('');
   readonly hasShop = signal(false);
-  readonly shopAddress = signal('');
   readonly shopLat = signal('');
   readonly shopLon = signal('');
-  #originalPhone = '';
-  #originalShop = { name: '', lat: '', lon: '' };
 
   async ngOnInit(): Promise<void> {
     try {
-      const response = await this.#functions.get<unknown>('admin-users', {
+      const response = await this.#functions.post<unknown>('admin-users', {
+        action: 'search',
         user_id: this.row().id,
       });
-      if (!record(response) || !record(response['user']))
+      if (
+        !record(response) ||
+        response['privacy_version'] !== 1 ||
+        !record(response['user'])
+      )
         throw new Error('Profil indisponible.');
       const user = response['user'];
-      this.name.set(text(user['name']));
-      this.phone.set(text(user['phone_number']));
-      this.#originalPhone = this.phone();
-      this.email.set(text(user['email']));
+      this.email.set(text(user['email_masked']));
       this.role.set(record(user['role']) ? text(user['role']['title']) : '');
-      const shop = record(response['shop']) ? response['shop'] : null;
-      this.hasShop.set(shop !== null);
-      this.shopName.set(shop ? text(shop['name']) : '');
-      this.shopAddress.set(shop ? text(shop['address']) : '');
-      this.shopLat.set(shop?.['lat'] == null ? '' : String(shop['lat']));
-      this.shopLon.set(shop?.['lon'] == null ? '' : String(shop['lon']));
-      this.#originalShop = {
-        name: this.shopName(),
-        lat: this.shopLat(),
-        lon: this.shopLon(),
-      };
+      this.hasShop.set(user['has_shop'] === true);
+      this.available.set(true);
       if (this.role() === 'interviewer') void this.loadPerformance();
     } catch (error) {
       this.error.set(
@@ -95,35 +86,34 @@ export class AdminLiveUser implements OnInit {
   }
 
   async save(): Promise<void> {
-    if (this.loading() || this.saving()) return;
+    if (this.loading() || this.saving() || !this.available()) return;
+    const fields: Record<string, string | number> = {};
     const name = this.name().trim();
-    if (name.length < 2) {
-      this.error.set('Saisissez un nom d’au moins deux caractères.');
-      return;
-    }
     const phone = this.phone().trim();
-    if (phone !== this.#originalPhone && !phone) {
-      this.error.set('Le numéro ne peut pas être effacé depuis ce formulaire.');
+    const shopName = this.shopName().trim();
+    if (name) fields['name'] = name;
+    if (phone) fields['phone_number'] = phone;
+    if (shopName) fields['shop_name'] = shopName;
+    for (const [key, value, max] of [
+      ['shop_lat', this.shopLat(), 90],
+      ['shop_lon', this.shopLon(), 180],
+    ] as const) {
+      if (!value.trim()) continue;
+      if (!Number.isFinite(Number(value)) || Math.abs(Number(value)) > max) {
+        this.error.set('Vérifiez les nouvelles coordonnées de la boutique.');
+        return;
+      }
+      fields[key] = Number(value);
+    }
+    if (!Object.keys(fields).length) {
+      this.error.set('Saisissez au moins une nouvelle valeur.');
       return;
     }
-    const shopName = this.shopName().trim();
-    const lat = this.shopLat().trim();
-    const lon = this.shopLon().trim();
-    const shopChanged =
-      shopName !== this.#originalShop.name ||
-      lat !== this.#originalShop.lat ||
-      lon !== this.#originalShop.lon;
     if (
-      shopChanged &&
-      (!shopName ||
-        !lat ||
-        !lon ||
-        !Number.isFinite(Number(lat)) ||
-        !Number.isFinite(Number(lon)) ||
-        Math.abs(Number(lat)) > 90 ||
-        Math.abs(Number(lon)) > 180)
+      (name && (name.length < 2 || name.length > 150)) ||
+      (shopName && (shopName.length < 2 || shopName.length > 150))
     ) {
-      this.error.set('Vérifiez le nom et les coordonnées de la boutique.');
+      this.error.set('Le nouveau nom doit contenir entre 2 et 150 caractères.');
       return;
     }
     this.error.set('');
@@ -131,15 +121,7 @@ export class AdminLiveUser implements OnInit {
     try {
       await this.#functions.put('admin-users', {
         user_id: this.row().id,
-        name,
-        ...(phone !== this.#originalPhone ? { phone_number: phone } : {}),
-        ...(shopChanged
-          ? {
-              shop_name: shopName,
-              shop_lat: Number(lat),
-              shop_lon: Number(lon),
-            }
-          : {}),
+        ...fields,
       });
       this.saved.emit();
     } catch (error) {
@@ -153,7 +135,7 @@ export class AdminLiveUser implements OnInit {
 
   async changeRole(): Promise<void> {
     const action = this.roleAction();
-    if (!action || this.saving()) return;
+    if (!action || this.saving() || !this.available()) return;
     this.error.set('');
     const shopName = this.shopName().trim();
     const lat = Number(this.shopLat());

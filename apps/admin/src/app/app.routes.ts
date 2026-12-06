@@ -174,16 +174,16 @@ export const appRoutes: Route[] = [
         path: 'utilisateurs',
         data: { resource: 'users' },
         loadComponent: () =>
-          import('@talaprix/admin').then(({ AdminLiveList, UsersPage }) =>
-            live ? AdminLiveList : UsersPage,
+          import('@talaprix/admin').then(
+            ({ AdminUserSearch }) => AdminUserSearch,
           ),
       },
       {
         path: 'equipe',
         data: { resource: 'users', roleFilter: 'admin' },
         loadComponent: () =>
-          import('@talaprix/admin').then(({ TeamPage, AdminLiveList }) =>
-            live ? AdminLiveList : TeamPage,
+          import('@talaprix/admin').then(
+            ({ AdminUserSearch }) => AdminUserSearch,
           ),
       },
       {

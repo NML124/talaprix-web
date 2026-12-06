@@ -33,3 +33,5 @@ export { AdminLiveProfile } from './lib/pages/live/admin-live-profile';
 export { AdminUnavailable } from './lib/pages/live/admin-unavailable';
 
 export { UsageJournal } from './lib/pages/live/usage-journal';
+
+export { AdminUserSearch } from './lib/pages/users/admin-user-search';

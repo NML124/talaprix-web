@@ -29,7 +29,6 @@ export class AdminLiveProfile {
   protected readonly email = signal('');
   protected readonly role = signal('');
   #userId = '';
-  #originalPhone = '';
 
   constructor() {
     void this.load();
@@ -44,16 +43,18 @@ export class AdminLiveProfile {
       if (!userId)
         throw new Error('Reconnectez-vous pour consulter votre profil.');
       this.#userId = userId;
-      const response = await this.#functions.get<unknown>('admin-users', {
+      const response = await this.#functions.post<unknown>('admin-users', {
+        action: 'search',
         user_id: userId,
       });
-      if (!record(response) || !record(response['user']))
+      if (
+        !record(response) ||
+        response['privacy_version'] !== 1 ||
+        !record(response['user'])
+      )
         throw new Error('Profil indisponible.');
       const user = response['user'];
-      this.name.set(text(user['name']));
-      this.phone.set(text(user['phone_number']));
-      this.#originalPhone = this.phone();
-      this.email.set(text(user['email']));
+      this.email.set(text(user['email_masked']));
       this.role.set(record(user['role']) ? text(user['role']['title']) : '');
     } catch (error) {
       this.error.set(
@@ -68,7 +69,7 @@ export class AdminLiveProfile {
     if (this.loading() || this.saving()) return;
     const name = this.name().trim();
     const phone = this.phone().trim();
-    if (name.length < 2 || (phone !== this.#originalPhone && !phone)) {
+    if ((!name && !phone) || (name && name.length < 2)) {
       this.error.set('Vérifiez le nom et le numéro de téléphone.');
       return;
     }
@@ -78,10 +79,11 @@ export class AdminLiveProfile {
     try {
       await this.#functions.put('admin-users', {
         user_id: this.#userId,
-        name,
-        ...(phone !== this.#originalPhone ? { phone_number: phone } : {}),
+        ...(name ? { name } : {}),
+        ...(phone ? { phone_number: phone } : {}),
       });
-      this.#originalPhone = phone;
+      this.name.set('');
+      this.phone.set('');
       this.notice.set('Profil enregistré.');
     } catch (error) {
       this.error.set(
