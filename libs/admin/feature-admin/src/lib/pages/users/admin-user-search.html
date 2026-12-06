@@ -196,12 +196,11 @@
         </li>
         }
       </ul>
+      @if(hasMore()) {
       <p class="us-footnote">
-        Les numéros sont masqués. Ouvrez une fiche pour gérer le
-        compte.@if(hasMore()){ Les 10 premiers résultats sont affichés. Précisez
-        votre recherche.}
+        Les 10 premiers résultats sont affichés. Précisez votre recherche.
       </p>
-      } @else if(searched() && !error()) {
+      } } @else if(searched() && !error()) {
       <tp-admin-user-search-empty />
       }
     </div>

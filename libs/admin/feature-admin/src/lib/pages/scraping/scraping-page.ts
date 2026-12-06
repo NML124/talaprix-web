@@ -1,3 +1,4 @@
+import { ScrapingWatchStatus } from './scraping-watch-status';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -87,6 +88,7 @@ const sheets: ReadonlyArray<{
   selector: 'tp-scraping-page',
   imports: [
     PageHeader,
+    ScrapingWatchStatus,
     ScrapingRunsSheet,
     ScrapingCandidatesSheet,
     ScrapingMediaSheet,
