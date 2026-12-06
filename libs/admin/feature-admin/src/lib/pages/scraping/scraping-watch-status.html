@@ -105,44 +105,25 @@
     >
       <div class="flex items-center justify-between gap-3 text-sm">
         <h3 class="m-0 font-medium">Budget TalaPrix · aujourd’hui</h3>
-        <span class="whitespace-nowrap tabular-nums"
-          >{{usd(s.budget.cap_usd)}} max.</span
+        <span class="whitespace-nowrap text-xs text-[var(--text-2)]"
+          >{{connected() ? 'En direct' : 'Reconnexion…'}}</span
         >
       </div>
       <div class="mt-4">
         <p
           class="m-0 flex flex-wrap items-baseline gap-2 text-xl font-medium tabular-nums"
-          aria-label="Budget engagé et restant"
+          aria-label="Montant engagé aujourd’hui"
         >
           <span>{{budgetAmount(s.budget.accounted_usd)}}</span>
-          <span class="text-base font-normal text-[var(--text-3)]">/</span>
-          <span>{{budgetAmount(s.budget.remaining_usd)}}</span>
           <span class="text-xs font-normal text-[var(--text-2)]">USD</span>
         </p>
         <p class="workbook-budget-label text-xs text-[var(--text-2)]">
-          Engagés / Restants
+          Engagés aujourd’hui · réservations incluses
         </p>
       </div>
-      <div
-        class="mt-3 h-1.5 overflow-hidden rounded-full bg-[var(--input-bg)]"
-        aria-hidden="true"
-      >
-        <div
-          class="h-full rounded-full bg-[var(--brand)]"
-          [style.width.%]="budgetPercent()"
-        ></div>
-      </div>
-      <p class="workbook-watch-caption text-xs text-[var(--text-2)]">
-        Réservations incluses.
-      </p>
       @if(!s.budget.enabled) {
       <p class="mt-2 mb-0 text-xs text-[var(--warning)]">
         Collectes des fournisseurs suspendues.
-      </p>
-      } @else if(s.budget.remaining_usd <= 0) {
-      <p class="mt-2 mb-0 text-xs text-[var(--warning)]">
-        Plafond quotidien atteint : les opérations payantes attendent le
-        prochain budget.
       </p>
       }
     </section>
@@ -162,11 +143,6 @@
   } @if(s.activity; as a) {
   <div class="mt-4 grid gap-3 text-xs text-[var(--text-2)] sm:grid-cols-3">
     <div>
-      <span class="block text-[var(--text-3)]">Dernier contrôle de prix</span
-      >{{a.last_price_check_at ? (a.last_price_check_at | date:'dd/MM HH:mm:ss')
-      : 'Aucun contrôle enregistré'}}
-    </div>
-    <div>
       <span class="block text-[var(--text-3)]">Dernière collecte terminée</span
       >{{a.last_collection_at ? (a.last_collection_at | date:'dd/MM HH:mm') :
       'Aucune collecte enregistrée'}}
@@ -183,7 +159,8 @@
   >
     <span>Les contrôles web gratuits restent possibles sans crédit Apify.</span
     ><span
-      >Actualisé à {{updatedAt() | date:'HH:mm:ss'}} · toutes les 30 s</span
+      >{{connected() ? 'Activité mise à jour en direct' : 'Connexion au
+      suivi…'}}</span
     >
   </footer>
   } @else {
