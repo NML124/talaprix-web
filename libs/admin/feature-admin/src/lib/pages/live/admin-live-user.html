@@ -13,6 +13,9 @@
     aria-label="Chargement du profil"
   ></div>
   } @else if (available()) {
+  <div [attr.inert]="saving() ? '' : null">
+    <ng-content select="[account-actions]" />
+  </div>
   <p class="muted small">
     Saisissez uniquement les nouvelles valeurs. Les champs laissés vides restent
     inchangés ; les anciennes valeurs ne sont pas affichées.
