@@ -11,6 +11,7 @@ import {
   SupabaseFunctions,
   SupabaseFunctionError,
 } from '@talaprix/shared/data-access';
+import { AdminUserSearchEmpty } from './admin-user-search-empty';
 import { AdminLiveActions } from '../live/admin-live-actions';
 import {
   AdminLiveConfirm,
@@ -89,6 +90,7 @@ export function privateUserResults(value: unknown): SearchResult {
   selector: 'tp-admin-user-search',
   imports: [
     DatePipe,
+    AdminUserSearchEmpty,
     AdminLiveActions,
     AdminLiveConfirm,
     AdminLiveDelete,
@@ -109,6 +111,7 @@ export class AdminUserSearch implements OnDestroy {
   readonly searched = signal(false);
   readonly error = signal('');
   readonly notice = signal('');
+  readonly retrying = signal(false);
   readonly query = signal('');
   readonly busy = signal(false);
   readonly actionError = signal('');
@@ -146,8 +149,8 @@ export class AdminUserSearch implements OnDestroy {
         }),
       );
       this.total.set(result.total);
-    } catch (error) {
-      this.error.set(this.message(error, 'Comptage indisponible.'));
+    } catch {
+      // Keep the initial screen quiet; a search can still return the total.
     }
   }
   async search(): Promise<void> {
@@ -191,6 +194,26 @@ export class AdminUserSearch implements OnDestroy {
       if (generation === this.#generation) this.loading.set(false);
     }
   }
+  initials(name: string): string {
+    return (
+      (name.match(/\p{L}[\p{L}\p{M}]*/gu) ?? [])
+        .slice(0, 2)
+        .map((part) => Array.from(part)[0] ?? '')
+        .join('')
+        .toLocaleUpperCase('fr') || '?'
+    );
+  }
+
+  async retry(): Promise<void> {
+    if (this.retrying() || this.loading()) return;
+    this.retrying.set(true);
+    try {
+      await this.search();
+    } finally {
+      this.retrying.set(false);
+    }
+  }
+
   private message(error: unknown, fallback: string): string {
     if (error instanceof SupabaseFunctionError && error.status === 405)
       return 'La recherche protégée n’est pas encore disponible. Réessayez plus tard.';

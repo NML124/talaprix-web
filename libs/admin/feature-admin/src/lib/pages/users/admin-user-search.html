@@ -1,158 +1,230 @@
-<main class="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 sm:py-16">
-  <section
-    class="mx-auto w-full max-w-2xl text-center"
-    aria-label="Recherche de comptes"
-  >
-    <p class="m-0 text-sm text-[var(--text-2)]">
-      @if (total() !== null) {
-      <strong class="font-semibold text-[var(--text)]">{{ total() }}</strong>
-      {{ teamOnly ? 'administrateurs au total' : 'utilisateurs au total' }} }
-      @else { {{ error() ? 'Nombre d’utilisateurs indisponible' : 'Chargement du
-      nombre d’utilisateurs…' }} }
+<div class="us-page">
+  <main class="us-main">
+    @if (total() !== null) {
+    <p class="us-total">
+      <span>{{ total() }}</span> {{ teamOnly ? 'administrateurs au total' :
+      'utilisateurs au total' }}
     </p>
-    <h1 class="mb-6 mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
-      Quel utilisateur recherchez-vous ?
+    }
+    <h1 class="us-title">
+      <span class="us-t-lg">Rechercher un utilisateur</span
+      ><span class="us-t-sm">Utilisateurs</span>
     </h1>
+    <p class="us-subtitle">
+      Nom, e-mail, fin du numéro de téléphone ou date d’inscription.
+    </p>
     <form
-      (submit)="$event.preventDefault(); search()"
-      class="flex items-center gap-2 rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-2 shadow-sm focus-within:ring-2 focus-within:ring-[var(--brand)]/25"
+      class="us-form"
+      role="search"
+      (submit)="$event.preventDefault(); query().trim().length >= 3 && search()"
     >
       <label for="private-user-search" class="sr-only"
         >Rechercher un utilisateur</label
       >
-      <input
-        #searchBox
-        id="private-user-search"
-        type="search"
-        name="userSearch"
-        maxlength="120"
-        autocomplete="off"
-        autocapitalize="off"
-        spellcheck="false"
-        [value]="query()"
-        (input)="input(searchBox.value)"
-        aria-describedby="private-user-search-help"
-        placeholder="Nom, e-mail, fin du téléphone, date…"
-        class="min-w-0 flex-1 rounded-2xl border-0 bg-transparent px-3 py-3 text-base text-[var(--text)] outline-none"
-      />
-      <button
-        type="submit"
-        aria-label="Rechercher"
-        [disabled]="loading() || query().trim().length < 3"
-        class="grid size-11 shrink-0 place-items-center rounded-full bg-[var(--brand)] text-white disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
-      >
+      <div class="us-field">
         <svg
+          class="us-lens"
+          width="20"
+          height="20"
           viewBox="0 0 24 24"
-          class="size-5"
           fill="none"
           stroke="currentColor"
-          stroke-width="2"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
           aria-hidden="true"
         >
-          <path d="M12 19V5m-6 6 6-6 6 6" />
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
         </svg>
-      </button>
+        <input
+          #searchBox
+          id="private-user-search"
+          class="us-input"
+          type="search"
+          name="userSearch"
+          maxlength="120"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          placeholder="Ex. : Mbuyi, 123, 05/12/2026"
+          [value]="query()"
+          (input)="input(searchBox.value)"
+        />
+        @if(query().length) {
+        <button
+          type="button"
+          class="us-clear"
+          aria-label="Effacer la recherche"
+          (click)="input(''); searchBox.focus()"
+        >
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
+        }
+        <button
+          type="submit"
+          class="us-submit"
+          aria-label="Rechercher"
+          [disabled]="loading() || query().trim().length < 3"
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 19V5" />
+            <path d="m5 12 7-7 7 7" />
+          </svg>
+        </button>
+      </div>
     </form>
-    <p
-      id="private-user-search-help"
-      class="mt-3 text-sm leading-6 text-[var(--text-2)]"
-    >
-      Au moins 3 caractères. Par exemple : un nom, 123 ou 05/12/2026. Vous
-      pouvez combiner nom et date. Aucun filtre requis.
-    </p>
-  </section>
-  @if(error()) {
-  <div
-    class="mt-6 rounded-2xl border border-red-500/20 bg-red-500/5 p-4"
-    role="alert"
-  >
-    {{error()}} @if(total() === null){<button
-      class="btn btn-secondary ml-2"
-      type="button"
-      (click)="count()"
-    >
-      Réessayer</button
-    >}
-  </div>
-  } @if(notice()){
-  <p class="mt-6 rounded-2xl bg-[var(--surface-muted)] p-4" role="status">
-    {{notice()}}
-  </p>
-  }
-  <section
-    class="mx-auto mt-8 w-full max-w-2xl"
-    aria-label="Résultats de recherche"
-    [attr.aria-busy]="loading()"
-  >
-    @if(loading()) {
-    <p role="status" class="text-center text-[var(--text-2)]">
-      Recherche en cours…
-    </p>
-    } @else if(searched()) { @if(!users().length){
-    <p role="status" class="rounded-2xl bg-[var(--surface)] p-6 text-center">
-      Aucun compte trouvé. Essayez une autre information.
-    </p>
-    } @else {
-    <p role="status" class="mb-4 text-sm text-[var(--text-2)]">
-      {{matched()}} résultat(s). @if(hasMore()){Les 10 premiers sont affichés.
-      Précisez la recherche pour retrouver le bon compte.}
-    </p>
-    <div class="grid gap-4">
-      @for(result of users();track result.row.id) {
-      <article
-        class="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5"
+    <div class="us-status" aria-live="polite">
+      @if(error() || retrying()) {
+      <section class="us-alert" role="status" aria-label="Erreur de recherche">
+        <span>La recherche n’a pas abouti. Réessayez dans un instant.</span>
+        <button
+          type="button"
+          class="us-btn"
+          [disabled]="retrying() || loading()"
+          [attr.aria-busy]="retrying()"
+          (click)="retry()"
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M20 12a8 8 0 1 1-2.6-5.9L20 8.5" />
+            <path d="M20 3.5v5h-5" /></svg
+          ><span>{{ retrying() ? 'Recherche…' : 'Réessayer' }}</span>
+        </button>
+      </section>
+      } @if(notice()) {
+      <p class="us-notice" role="status">{{notice()}}</p>
+      } @if(loading()) {
+      <div class="us-results-head">
+        <span class="us-count">Recherche…</span>
+      </div>
+      <ul
+        class="us-list"
+        aria-label="Chargement des résultats"
+        aria-busy="true"
       >
-        <div class="flex flex-wrap items-start justify-between gap-3">
-          <div class="min-w-0">
-            <h2 class="m-0 break-words text-base font-semibold">
-              {{result.row.title}}
-            </h2>
-            <p class="mb-0 mt-1 text-sm text-[var(--text-2)]">
-              {{result.row.detail}} · {{result.row.state}}
-            </p>
+        @for(item of [1,2];track item) {
+        <li>
+          <div class="us-row" aria-hidden="true">
+            <span class="us-avatar us-skeleton-avatar"></span
+            ><span class="us-row-main"
+              ><span class="us-skel"></span><span class="us-skel"></span
+            ></span>
           </div>
-          <tp-admin-live-actions
-            [row]="result.row"
-            [blocked]="result.row.adminAccount === true"
-            [busy]="busy()"
-            (edit)="editing.set(result.row)"
-            (action)="confirm(result.row,$event)"
-            (deleteRequested)="deleting.set(result.row)"
-          />
-        </div>
-        <dl class="mb-0 mt-4 grid gap-3 text-sm sm:grid-cols-2">
-          <div>
-            <dt class="text-[var(--text-2)]">E-mail masqué</dt>
-            <dd class="m-0 break-all">
-              {{result.row.subtitle || 'Non renseigné'}}
-            </dd>
-          </div>
-          <div>
-            <dt class="text-[var(--text-2)]">Téléphone masqué</dt>
-            <dd class="m-0">{{result.phone || 'Non renseigné'}}</dd>
-          </div>
-          <div>
-            <dt class="text-[var(--text-2)]">Compte ouvert le</dt>
-            <dd class="m-0">
-              {{result.row.createdAt | date:'dd/MM/yyyy':'+0100'}}
-            </dd>
-          </div>
-        </dl>
-      </article>
+        </li>
+        }
+      </ul>
+      } @else if(searched() && users().length) {
+      <div class="us-results-head">
+        <span class="us-count"
+          >{{matched()}} {{matched() === 1 ? 'résultat' : 'résultats'}}</span
+        ><button
+          class="us-link"
+          type="button"
+          (click)="input(''); searchBox.focus()"
+        >
+          Effacer
+        </button>
+      </div>
+      <ul class="us-list" aria-label="Résultats de recherche">
+        @for(result of users();track result.row.id) {
+        <li>
+          <button
+            type="button"
+            class="us-row"
+            [attr.aria-label]="'Ouvrir la fiche de ' + result.row.title"
+            (click)="editing.set(result.row)"
+          >
+            <span class="us-avatar" aria-hidden="true"
+              >{{initials(result.row.title)}}</span
+            >
+            <span class="us-row-main"
+              ><span class="us-row-name">{{result.row.title}}</span
+              ><span class="us-row-meta"
+                >{{result.row.subtitle}}@if(result.row.subtitle &&
+                result.phone){ · }{{result.phone}}</span
+              ></span
+            >
+            @if(result.row.createdAt){<span class="us-row-date"
+              >{{result.row.createdAt | date:'dd/MM/yyyy':'+0100'}}</span
+            >}
+            <svg
+              class="us-chev"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m9 6 6 6-6 6" />
+            </svg>
+          </button>
+        </li>
+        }
+      </ul>
+      <p class="us-footnote">
+        Les numéros sont masqués. Ouvrez une fiche pour gérer le
+        compte.@if(hasMore()){ Les 10 premiers résultats sont affichés. Précisez
+        votre recherche.}
+      </p>
+      } @else if(searched() && !error()) {
+      <tp-admin-user-search-empty />
       }
     </div>
-    } } @else {
-    <p class="text-center text-sm text-[var(--text-2)]">
-      Les comptes apparaissent uniquement après une recherche.
-    </p>
-    }
-  </section>
-</main>
-@if(editing();as row){<tp-admin-live-user
+  </main>
+</div>
+@if(editing();as row){
+<tp-admin-live-user
   [row]="row"
   (closed)="editing.set(null)"
   (saved)="reload('Les nouvelles valeurs ont été enregistrées.')"
-/>} @if(deleting();as row){<tp-admin-live-delete
+>
+  <div account-actions class="us-account-actions">
+    <tp-admin-live-actions
+      [row]="row"
+      [blocked]="row.adminAccount === true"
+      [busy]="busy()"
+      [editing]="true"
+      (action)="editing.set(null); confirm(row,$event)"
+      (deleteRequested)="editing.set(null); deleting.set(row)"
+    />
+  </div>
+</tp-admin-live-user>
+} @if(deleting();as row){<tp-admin-live-delete
   resource="users"
   [row]="row"
   (closed)="deleting.set(null)"

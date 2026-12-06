@@ -108,6 +108,122 @@ describe('private user lookup', () => {
     expect(fixture.componentInstance.users()).toEqual([]);
     expect(fixture.componentInstance.searched()).toBe(false);
   });
+  it('keeps one search field without preset filters and clears it explicitly', async () => {
+    const fixture = TestBed.createComponent(AdminUserSearch);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelector('.us-clear')).toBeNull();
+    expect(root.querySelector('.us-chips')).toBeNull();
+    const input = root.querySelector<HTMLInputElement>('#private-user-search')!;
+    input.value = 'Mbuyi 05/12/2026';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(fixture.componentInstance.query()).toBe('Mbuyi 05/12/2026');
+    expect(api.post).toHaveBeenCalledTimes(1);
+    root.querySelector<HTMLButtonElement>('.us-clear')!.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.query()).toBe('');
+    expect(root.querySelector<HTMLButtonElement>('.us-submit')!.disabled).toBe(
+      true,
+    );
+    expect(root.querySelector('.us-clear')).toBeNull();
+  });
+  it('shows no warning or empty panel before the first search, even if counting fails', async () => {
+    api.post.mockRejectedValueOnce(new Error('Count unavailable'));
+    const fixture = TestBed.createComponent(AdminUserSearch);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.us-alert')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.us-empty')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.us-list')).toBeNull();
+  });
+  it('distinguishes no match from an unavailable service and clears the message on input', async () => {
+    const fixture = TestBed.createComponent(AdminUserSearch);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    api.post.mockResolvedValueOnce(count);
+    fixture.componentInstance.input('Absent');
+    await fixture.componentInstance.search();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain(
+      'Aucun utilisateur trouvé',
+    );
+    expect(fixture.nativeElement.querySelector('.us-alert')).toBeNull();
+    fixture.componentInstance.input('Autre');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.us-empty')).toBeNull();
+    api.post.mockRejectedValueOnce(new Error('Search unavailable'));
+    await fixture.componentInstance.search();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.us-empty')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain(
+      'La recherche n’a pas abouti',
+    );
+  });
+  it('keeps a busy retry notice for the failed search until it finishes', async () => {
+    const fixture = TestBed.createComponent(AdminUserSearch);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.componentInstance.input('456');
+    api.post.mockRejectedValueOnce(new Error('Search unavailable'));
+    await fixture.componentInstance.search();
+    fixture.detectChanges();
+    let finish!: (value: unknown) => void;
+    api.post.mockReturnValueOnce(new Promise((r) => (finish = r)));
+    const retry = fixture.nativeElement.querySelector(
+      '.us-btn',
+    ) as HTMLButtonElement;
+    const retryRequest = fixture.componentInstance.retry();
+    fixture.detectChanges();
+    expect(retry.disabled).toBe(true);
+    expect(retry.getAttribute('aria-busy')).toBe('true');
+    expect(retry.textContent).toContain('Recherche…');
+    expect(api.post).toHaveBeenLastCalledWith(
+      'admin-users',
+      {
+        action: 'search',
+        search: '456',
+      },
+      expect.any(AbortSignal),
+    );
+    finish(result);
+    await retryRequest;
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.us-alert')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('133');
+  });
+  it('retries an unsuccessful search and opens the existing masked profile from the row', async () => {
+    const fixture = TestBed.createComponent(AdminUserSearch);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    api.post.mockRejectedValueOnce(new Error('Search unavailable'));
+    fixture.componentInstance.input('456');
+    await fixture.componentInstance.search();
+    fixture.detectChanges();
+    await fixture.componentInstance.retry();
+    fixture.detectChanges();
+    expect(api.post).toHaveBeenLastCalledWith(
+      'admin-users',
+      { action: 'search', search: '456' },
+      expect.any(AbortSignal),
+    );
+    fixture.nativeElement.querySelector('.us-list button.us-row').click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.editing()?.id).toBe(user.uid);
+    expect(
+      fixture.nativeElement.querySelector('input[name="phone"]').value,
+    ).toBe('');
+    expect(fixture.nativeElement.textContent).not.toContain('243976123456');
+    expect(
+      fixture.nativeElement.querySelector('.us-account-actions'),
+    ).not.toBeNull();
+  });
   it('refuses legacy unmasked responses instead of exposing them', () => {
     expect(() =>
       privateUserResults({
