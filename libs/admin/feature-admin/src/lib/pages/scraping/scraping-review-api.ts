@@ -1,5 +1,9 @@
 import { inject, Service } from '@angular/core';
-import { SupabaseFunctions } from '@talaprix/shared/data-access';
+import {
+  SupabaseClientService,
+  SupabaseConfig,
+  SupabaseFunctions,
+} from '@talaprix/shared/data-access';
 import type {
   CandidateDetail,
   CatalogMatches,
@@ -22,6 +26,8 @@ import type {
 @Service()
 export class ScrapingReviewApi {
   readonly #functions = inject(SupabaseFunctions);
+  readonly #config = inject(SupabaseConfig);
+  readonly #supabase = inject(SupabaseClientService);
 
   previewSellerWorkbook(
     file: File,
@@ -69,6 +75,30 @@ export class ScrapingReviewApi {
       { resource: 'automation' },
       signal,
     );
+  }
+
+  async automationEvents(signal: AbortSignal): Promise<Response> {
+    const config = this.#config.value;
+    if (!config) throw new Error('Supabase n’est pas configuré.');
+    const url = new URL(
+      '/functions/v1/admin-scraping-review',
+      config.supabaseUrl,
+    );
+    url.searchParams.set('resource', 'automation_events');
+    const session = (await this.#supabase.client?.auth.getSession())?.data
+      .session;
+    const response = await fetch(url, {
+      method: 'GET',
+      signal,
+      headers: {
+        Accept: 'text/event-stream',
+        apikey: config.supabaseAnonKey,
+        Authorization: `Bearer ${session?.access_token ?? config.supabaseAnonKey}`,
+      },
+    });
+    if (!response.ok || !response.body)
+      throw new Error('Le flux de suivi est indisponible.');
+    return response;
   }
 
   overview(): Promise<WorkbookOverview> {

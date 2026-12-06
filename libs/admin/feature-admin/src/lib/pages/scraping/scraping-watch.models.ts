@@ -26,9 +26,9 @@ export interface ApifyAccount {
 export interface AutomationStatus {
   budget: {
     enabled: boolean;
-    cap_usd: number;
+    cap_usd: number | null;
     accounted_usd: number;
-    remaining_usd: number;
+    remaining_usd: number | null;
   };
   active_sources: number;
   activity?: AutomationActivity;
@@ -54,9 +54,9 @@ export function watchSnapshot(value: unknown): AutomationStatus {
   const b = value['budget'];
   if (
     typeof b['enabled'] !== 'boolean' ||
-    !['cap_usd', 'accounted_usd', 'remaining_usd'].every((key) =>
-      amount(b[key]),
-    )
+    !amount(b['accounted_usd']) ||
+    !(b['cap_usd'] === null || amount(b['cap_usd'])) ||
+    !(b['remaining_usd'] === null || amount(b['remaining_usd']))
   )
     throw new Error('Invalid automation budget');
   const a = value['activity'];
