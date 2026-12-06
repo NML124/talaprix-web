@@ -1,10 +1,15 @@
 <section
-  class="tp-card px-5 py-4"
+  class="tp-card overflow-hidden p-5 sm:p-6"
   aria-label="Suivi de la veille"
   aria-live="polite"
 >
-  <div class="flex flex-wrap items-center justify-between gap-3">
-    <h2 class="m-0 text-base font-medium">Veille automatique</h2>
+  <header class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <h2 class="m-0 text-base font-medium">Veille automatique</h2>
+      <p class="mt-1 mb-0 text-sm text-[var(--text-2)]">
+        Prix et nouvelles publications des fournisseurs connus
+      </p>
+    </div>
     <div class="flex items-center gap-3">
       @if(compact()) {<a
         class="text-sm text-[var(--brand)] underline underline-offset-4"
@@ -22,95 +27,214 @@
         {{loading() ? 'Actualisation…' : 'Actualiser'}}
       </button>
     </div>
-  </div>
+  </header>
   @if(error()) {
-  <p class="mt-3 mb-0 text-sm text-[var(--warning)]" role="status">
+  <p
+    class="mt-4 mb-0 rounded-xl bg-[var(--surface-muted)] p-3 text-sm text-[var(--warning)]"
+    role="status"
+  >
     État de la veille indisponible. Réessayez dans un instant.
   </p>
   } @else if(status(); as s) {
-  <div class="mt-3 flex flex-wrap items-center gap-3">
+  <div class="mt-4 flex flex-wrap items-center gap-2 text-sm">
     <span
       class="tp-badge"
       [class.tp-badge--teal]="running()>0"
       [class.tp-badge--gray]="running()===0"
       >{{title()}}</span
     >
-    <span class="text-sm text-[var(--text-2)]"
-      >{{s.active_sources}} canaux programmés</span
+    <span class="text-[var(--text-2)]"
+      >{{number(s.active_sources)}} canaux programmés</span
     >
+    @if(s.activity; as a) { @if(running()>0) {<span class="text-[var(--text-2)]"
+      >{{a.running_collections}} collecte(s) · {{a.running_price_checks}}
+      contrôle(s) de prix en cours</span
+    >} @if(a.queued_collections) {<span class="text-[var(--text-2)]"
+      >{{a.queued_collections}} en attente</span
+    >} }
+  </div>
+  <div
+    class="mt-5 rounded-2xl border border-[var(--line)] bg-[var(--surface-quiet)] p-4"
+  >
+    <div class="flex items-center justify-between gap-4">
+      <span class="text-sm font-medium">Contrôle des prix aujourd’hui</span>
+      <span class="text-lg font-medium tabular-nums"
+        >{{pricePercent() === null ? '—' : pricePercent() + ' %'}}</span
+      >
+    </div>
+    @if(s.progress; as p) { @if(pricePercent() !== null) {
+    <div
+      class="mt-3 h-2.5 overflow-hidden rounded-full bg-[var(--input-bg)]"
+      role="progressbar"
+      aria-label="Progression des contrôles de prix du jour"
+      [attr.aria-valuenow]="pricePercent()"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      [attr.aria-valuetext]="number(p.price_checked) + ' offres contrôlées sur ' + number(p.price_total)"
+    >
+      <div
+        class="h-full rounded-full bg-[var(--brand)] transition-[width] duration-500 motion-reduce:transition-none"
+        [style.width.%]="pricePercent()"
+      ></div>
+    </div>
+    }
+    <div
+      class="mt-2 flex flex-wrap justify-between gap-2 text-xs text-[var(--text-2)]"
+    >
+      <span
+        >{{number(p.price_checked)}} / {{number(p.price_total)}} offres
+        contrôlées</span
+      >
+      <span
+        >{{p.channels_completed}} / {{p.channels_total}} canaux collectés</span
+      >
+    </div>
+    <p class="mt-2 mb-0 text-xs text-[var(--text-3)]">
+      Journée du {{p.date}} · {{p.timezone}}. Un contrôle terminé ne garantit
+      pas un prix exploitable.
+    </p>
+    } @else {
+    <div
+      class="mt-3 h-2.5 rounded-full bg-[var(--input-bg)]"
+      role="progressbar"
+      aria-label="Progression en attente de mesure"
+    ></div>
+    <p class="mt-2 mb-0 text-xs text-[var(--text-2)]">
+      La progression sera affichée dès réception des compteurs du serveur.
+    </p>
+    }
+  </div>
+  <div class="mt-4 grid min-w-0 gap-3 sm:grid-cols-2">
+    <section
+      class="min-w-0 rounded-2xl border border-[var(--line)] p-4"
+      aria-label="Budget quotidien TalaPrix"
+    >
+      <div class="flex items-center justify-between gap-3 text-sm">
+        <h3 class="m-0 font-medium">Budget TalaPrix · aujourd’hui</h3>
+        <span class="whitespace-nowrap tabular-nums"
+          >{{usd(s.budget.cap_usd)}} max.</span
+        >
+      </div>
+      <div class="mt-3 flex items-baseline gap-2">
+        <span class="text-xl font-medium tabular-nums"
+          >{{usd(s.budget.remaining_usd)}}</span
+        ><span class="text-xs text-[var(--text-2)]">encore disponibles</span>
+      </div>
+      <div
+        class="mt-3 h-1.5 overflow-hidden rounded-full bg-[var(--input-bg)]"
+        aria-hidden="true"
+      >
+        <div
+          class="h-full rounded-full bg-[var(--brand)]"
+          [style.width.%]="budgetPercent()"
+        ></div>
+      </div>
+      <p class="mt-2 mb-0 text-xs text-[var(--text-2)]">
+        {{usd(s.budget.accounted_usd)}} engagés, réservations incluses.
+      </p>
+      @if(!s.budget.enabled) {
+      <p class="mt-2 mb-0 text-xs text-[var(--warning)]">
+        Collectes des fournisseurs suspendues.
+      </p>
+      } @else if(s.budget.remaining_usd <= 0) {
+      <p class="mt-2 mb-0 text-xs text-[var(--warning)]">
+        Plafond quotidien atteint : les opérations payantes attendent le
+        prochain budget.
+      </p>
+      }
+    </section>
+    <section
+      class="min-w-0 rounded-2xl border border-[var(--line)] p-4"
+      aria-label="Disponibilité Apify"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="m-0 text-sm font-medium">Compte Apify</h3>
+        <span class="tp-badge tp-badge--gray"
+          >{{s.apify?.state === 'available' ? 'Marge disponible' :
+          s.apify?.state === 'exhausted' ? 'Limite atteinte' : 'À
+          vérifier'}}</span
+        >
+      </div>
+      @if(s.apify; as apify) { @if(apify.state === 'available' || apify.state
+      === 'exhausted') {
+      <div class="mt-3 flex items-baseline gap-2">
+        <span class="text-xl font-medium tabular-nums"
+          >{{usd(apify.remaining_usd ?? 0)}}</span
+        ><span class="text-xs text-[var(--text-2)]">avant la limite Apify</span>
+      </div>
+      <p class="mt-2 mb-0 text-xs text-[var(--text-2)]">
+        {{usd(apify.used_usd ?? 0)}} utilisés / {{usd(apify.limit_usd ?? 0)}}
+        sur la période.
+      </p>
+      } @else {
+      <p class="mt-3 mb-0 text-sm text-[var(--text-2)]">
+        Disponibilité Apify inconnue. Le budget TalaPrix n’est pas le solde
+        Apify.
+      </p>
+      } @if(apify.checked_at) {
+      <p class="mt-2 mb-0 text-xs text-[var(--text-3)]">
+        Vérifié à {{apify.checked_at | date:'HH:mm'}}.
+      </p>
+      } } @else {
+      <p class="mt-3 mb-0 text-sm text-[var(--text-2)]">
+        Disponibilité Apify inconnue. Le budget TalaPrix n’est pas le solde
+        Apify.
+      </p>
+      } @if(s.apify?.state === 'exhausted') {
+      <p
+        class="mt-3 mb-0 rounded-xl bg-[var(--surface-muted)] p-3 text-sm text-[var(--warning)]"
+        role="status"
+      >
+        Crédit ou limite Apify épuisé : vérifiez la facturation dans Apify pour
+        reprendre les collectes sociales.
+      </p>
+      } @if(s.apify_blocked_at) {
+      <p class="mt-3 mb-0 text-sm text-[var(--warning)]" role="status">
+        Dernière collecte refusée pour crédit ou paiement Apify. Vérifiez le
+        compte Apify.
+      </p>
+      }
+      <a
+        class="mt-3 inline-block text-xs text-[var(--brand)] underline underline-offset-4"
+        href="https://console.apify.com/billing"
+        target="_blank"
+        rel="noopener noreferrer"
+        >Ouvrir la facturation Apify</a
+      >
+    </section>
   </div>
   @if(s.activity; as a) {
-  <p class="mt-2 mb-0 text-sm text-[var(--text-2)]">
-    @if (running() > 0) { {{ a.running_collections }} collecte(s) et {{
-    a.running_price_checks }} vérification(s) de prix en cours. } @else if
-    ((s.budget.enabled && s.active_sources) || a.watched_offers) { Aucune tâche
-    en cours à ce contrôle. } @else { Aucune veille active configurée. } @if
-    (a.queued_collections) { {{ a.queued_collections }} collecte(s) en attente.
-    }
-  </p>
-  @if(!s.budget.enabled) {
-  <p class="mt-2 mb-0 text-sm text-[var(--warning)]">
-    Les collectes des fournisseurs connus sont suspendues. La veille des offres
-    déjà inscrites reste indépendante.
-  </p>
-  } @if(s.budget.enabled && s.budget.remaining_usd <= 0) {
-  <p class="mt-2 mb-0 text-sm text-[var(--warning)]">
-    Plafond quotidien atteint : les nouvelles opérations payantes attendent le
-    prochain budget. Les contrôles gratuits restent possibles.
-  </p>
-  }
-  <div class="mt-4 flex flex-wrap gap-x-8 gap-y-3 text-sm">
+  <div class="mt-4 grid gap-3 text-xs text-[var(--text-2)] sm:grid-cols-3">
     <div>
-      <span class="block text-xs text-[var(--text-2)]"
-        >Offres inscrites à la veille</span
-      ><span>{{a.watched_offers}}</span>
+      <span class="block text-[var(--text-3)]">Dernier contrôle de prix</span
+      >{{a.last_price_check_at ? (a.last_price_check_at | date:'dd/MM HH:mm:ss')
+      : 'Aucun contrôle enregistré'}}
     </div>
     <div>
-      <span class="block text-xs text-[var(--text-2)]"
-        >Dernier contrôle de prix</span
-      ><span
-        >{{a.last_price_check_at ? (a.last_price_check_at | date:'dd/MM/yyyy
-        HH:mm:ss') : 'Aucun contrôle enregistré'}}</span
-      >
+      <span class="block text-[var(--text-3)]">Dernière collecte terminée</span
+      >{{a.last_collection_at ? (a.last_collection_at | date:'dd/MM HH:mm') :
+      'Aucune collecte enregistrée'}}
     </div>
     <div>
-      <span class="block text-xs text-[var(--text-2)]"
-        >Dernière collecte terminée</span
-      ><span
-        >{{a.last_collection_at ? (a.last_collection_at | date:'dd/MM/yyyy
-        HH:mm') : 'Aucune collecte enregistrée'}}</span
-      >
-    </div>
-    <div>
-      <span class="block text-xs text-[var(--text-2)]"
-        >Prochaine collecte programmée</span
-      ><span
-        >{{a.next_collection_at ? (a.next_collection_at | date:'dd/MM/yyyy
-        HH:mm') : 'Aucune collecte programmée'}}</span
-      >
+      <span class="block text-[var(--text-3)]">Prochaine collecte</span
+      >{{a.next_collection_at ? (a.next_collection_at | date:'dd/MM HH:mm') :
+      'Aucune collecte programmée'}}
     </div>
   </div>
-  } @else {
-  <p class="mt-2 mb-0 text-sm text-[var(--text-2)]">
-    Le détail de l’activité est momentanément indisponible.
-  </p>
-  } @if(!compact()) {
-  <div
-    class="mt-4 border-t border-[var(--line)] pt-3 text-sm text-[var(--text-2)]"
+  }
+  <footer
+    class="mt-4 flex flex-wrap justify-between gap-2 border-t border-[var(--line)] pt-3 text-xs text-[var(--text-3)]"
   >
-    Budget engagé aujourd’hui : {{usd(s.budget.accounted_usd)}} /
-    {{usd(s.budget.cap_usd)}} · Disponible : {{usd(s.budget.remaining_usd)}}.
-    <p class="mt-1 mb-0 text-xs">
-      Le montant engagé inclut les réservations de sécurité ; ce n’est pas le
-      coût facturé. Les collectes web gratuites restent prioritaires.
-    </p>
-  </div>
-  }
-  <p class="mt-3 mb-0 text-xs text-[var(--text-3)]">
-    Suivi actualisé toutes les 30 secondes · {{updatedAt() | date:'HH:mm:ss'}}
-    (heure locale).
-  </p>
+    <span>Les contrôles web gratuits restent possibles sans crédit Apify.</span
+    ><span
+      >Actualisé à {{updatedAt() | date:'HH:mm:ss'}} · toutes les 30 s</span
+    >
+  </footer>
   } @else {
-  <p class="mt-3 mb-0 text-sm text-[var(--text-2)]">Chargement de la veille…</p>
+  <div
+    class="mt-5 h-2.5 rounded-full bg-[var(--input-bg)]"
+    aria-hidden="true"
+  ></div>
+  <p class="mt-2 mb-0 text-sm text-[var(--text-2)]">Chargement de la veille…</p>
   }
 </section>
