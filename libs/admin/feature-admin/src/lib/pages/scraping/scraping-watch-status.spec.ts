@@ -7,6 +7,21 @@ import { watchSnapshot } from './scraping-watch.models';
 
 const snapshot = {
   budget: { enabled: true, cap_usd: 1, accounted_usd: 0.4, remaining_usd: 0.6 },
+  progress: {
+    date: '2026-12-06',
+    timezone: 'Europe/Paris',
+    price_checked: 1292,
+    price_total: 4881,
+    channels_completed: 4,
+    channels_total: 10,
+  },
+  apify: {
+    state: 'available',
+    limit_usd: 19,
+    used_usd: 0.23,
+    remaining_usd: 18.77,
+    checked_at: '2026-12-06T10:00:00Z',
+  },
   active_sources: 10,
   activity: {
     running_collections: 0,
@@ -47,12 +62,24 @@ describe('read-only watch status', () => {
     expect(fixture.nativeElement.textContent).toContain(
       'Veille automatique activée',
     );
-    expect(fixture.nativeElement.textContent).toContain(
-      'Aucune tâche en cours à ce contrôle',
-    );
+    expect(fixture.componentInstance.pricePercent()).toBe(26);
+    expect(
+      fixture.nativeElement
+        .querySelector('[aria-valuenow]')
+        ?.getAttribute('aria-valuenow'),
+    ).toBe('26');
     expect(fixture.nativeElement.textContent).toContain('10 canaux programmés');
+    const budget = fixture.nativeElement.querySelector(
+      '[aria-label="Budget engagé et restant"]',
+    );
+    expect(budget.textContent).toContain('0,40');
+    expect(budget.textContent).toContain('0,60');
+    expect(fixture.nativeElement.textContent).toContain('Engagés / Restants');
+    expect(fixture.nativeElement.textContent).not.toContain(
+      'encore disponibles',
+    );
     expect(fixture.nativeElement.textContent).toContain(
-      'réservations de sécurité',
+      'Réservations incluses',
     );
     api.automation.mockResolvedValue({
       ...snapshot,
@@ -66,7 +93,7 @@ describe('read-only watch status', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Veille en cours');
     expect(fixture.nativeElement.textContent).toContain(
-      '2 collecte(s) et 1 vérification(s)',
+      '2 collecte(s) · 1 contrôle(s)',
     );
   });
   it('never leaves a stale success visible after a failed refresh and supports retry', async () => {
@@ -98,7 +125,7 @@ describe('read-only watch status', () => {
       'Veille des prix configurée',
     );
     expect(fixture.nativeElement.textContent).toContain(
-      'collectes des fournisseurs connus sont suspendues',
+      'Collectes des fournisseurs suspendues',
     );
     api.automation.mockResolvedValue({
       ...snapshot,
@@ -117,9 +144,91 @@ describe('read-only watch status', () => {
     });
     const fixture = await render();
     expect(fixture.nativeElement.textContent).toContain(
-      'détail de l’activité est momentanément indisponible',
+      'progression sera affichée dès réception des compteurs',
     );
     expect(fixture.nativeElement.textContent).not.toContain('Veille en cours');
+  });
+  it('distinguishes Apify exhaustion from the daily budget and never invents a balance', async () => {
+    api.automation.mockResolvedValue({
+      ...snapshot,
+      apify: {
+        ...snapshot.apify,
+        state: 'exhausted',
+        remaining_usd: 0,
+        used_usd: 19,
+      },
+    });
+    const fixture = await render();
+    expect(fixture.nativeElement.textContent).toContain(
+      'Crédit ou limite Apify épuisé',
+    );
+    expect(fixture.nativeElement.textContent).not.toContain(
+      'Plafond quotidien atteint',
+    );
+    api.automation.mockResolvedValue({
+      ...snapshot,
+      apify: { state: 'unavailable' },
+    });
+    await fixture.componentInstance.load();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).not.toContain('Compte Apify');
+    expect(fixture.nativeElement.textContent).not.toContain(
+      'Disponibilité Apify inconnue',
+    );
+    expect(
+      fixture.nativeElement.querySelector(
+        'a[href="https://console.apify.com/billing"]',
+      ),
+    ).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('[aria-label="Disponibilité Apify"]'),
+    ).toBeNull();
+  });
+  it('uses the shared refresh icon and remains busy until the actual refresh finishes', async () => {
+    const fixture = await render();
+    let finish!: (value: unknown) => void;
+    api.automation.mockReturnValueOnce(
+      new Promise((resolve) => (finish = resolve)),
+    );
+    const button = fixture.nativeElement.querySelector(
+      'button',
+    ) as HTMLButtonElement;
+    expect(button.classList.contains('workbook-refresh')).toBe(true);
+    expect(button.textContent?.trim()).toBe('');
+    expect(button.getAttribute('aria-label')).toBe(
+      'Actualiser le suivi de la veille',
+    );
+    button.click();
+    fixture.detectChanges();
+    expect(button.disabled).toBe(true);
+    expect(button.getAttribute('aria-busy')).toBe('true');
+    await fixture.componentInstance.load();
+    expect(api.automation).toHaveBeenCalledTimes(2);
+    finish(snapshot);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(button.disabled).toBe(false);
+    expect(button.getAttribute('aria-busy')).toBe('false');
+  });
+  it('does not show 100 percent until every distinct registered offer was checked', async () => {
+    api.automation.mockResolvedValue({
+      ...snapshot,
+      progress: { ...snapshot.progress, price_checked: 4880 },
+    });
+    const fixture = await render();
+    expect(fixture.componentInstance.pricePercent()).toBe(99);
+    api.automation.mockResolvedValue({
+      ...snapshot,
+      progress: { ...snapshot.progress, price_checked: 4881 },
+    });
+    await fixture.componentInstance.load();
+    expect(fixture.componentInstance.pricePercent()).toBe(100);
+    api.automation.mockResolvedValue({
+      ...snapshot,
+      progress: { ...snapshot.progress, price_checked: 0, price_total: 0 },
+    });
+    await fixture.componentInstance.load();
+    expect(fixture.componentInstance.pricePercent()).toBeNull();
   });
   it('polls every 30 seconds and cancels its request and timer on navigation', async () => {
     vi.useFakeTimers();

@@ -1,4 +1,3 @@
-import { ScrapingWatchStatus } from '../scraping/scraping-watch-status';
 import { AdminRecentProducts } from './admin-recent-products';
 import {
   ChangeDetectionStrategy,
@@ -59,7 +58,6 @@ interface UsageSnapshot {
   selector: 'tp-admin-live-overview',
   imports: [
     AdminRecentProducts,
-    ScrapingWatchStatus,
     RouterLink,
     PageHeader,
     AdminRecentSections,

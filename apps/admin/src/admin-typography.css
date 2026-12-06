@@ -1,0 +1,13 @@
+.admin-app {
+  --admin-font-heading: 'Google Sans', 'Google Sans Text', Arial, sans-serif;
+  --admin-font-body: 'Google Sans Text', 'Google Sans', Arial, sans-serif;
+  --font-sans: var(--admin-font-body);
+  font-family: var(--admin-font-body);
+}
+.admin-app .tp-admin {
+  --tp-font: var(--admin-font-heading);
+  font-family: var(--admin-font-body);
+}
+.admin-app :is(h1, h2, h3) {
+  font-family: var(--admin-font-heading);
+}

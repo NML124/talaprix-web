@@ -7,6 +7,22 @@ export interface AutomationActivity {
   last_collection_at: string | null;
   next_collection_at: string | null;
 }
+export interface WatchProgress {
+  date: string;
+  timezone: string;
+  price_checked: number;
+  price_total: number;
+  channels_completed: number;
+  channels_total: number;
+}
+export interface ApifyAccount {
+  state: 'available' | 'exhausted' | 'unavailable';
+  limit_usd?: number | null;
+  used_usd?: number | null;
+  remaining_usd?: number | null;
+  period_end_at?: string | null;
+  checked_at?: string | null;
+}
 export interface AutomationStatus {
   budget: {
     enabled: boolean;
@@ -16,6 +32,9 @@ export interface AutomationStatus {
   };
   active_sources: number;
   activity?: AutomationActivity;
+  progress?: WatchProgress;
+  apify?: ApifyAccount;
+  apify_blocked_at?: string | null;
 }
 
 export function watchSnapshot(value: unknown): AutomationStatus {
@@ -57,5 +76,42 @@ export function watchSnapshot(value: unknown): AutomationStatus {
       ].every((key) => date(a[key])))
   )
     throw new Error('Invalid automation activity');
+  const p = value['progress'];
+  if (
+    p !== undefined &&
+    (!record(p) ||
+      ![
+        'price_checked',
+        'price_total',
+        'channels_completed',
+        'channels_total',
+      ].every((key) => count(p[key])) ||
+      Number(p['price_checked']) > Number(p['price_total']) ||
+      Number(p['channels_completed']) > Number(p['channels_total']) ||
+      typeof p['date'] !== 'string' ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(p['date']) ||
+      typeof p['timezone'] !== 'string')
+  )
+    throw new Error('Invalid watch progress');
+  const apify = value['apify'];
+  if (
+    apify !== undefined &&
+    (!record(apify) ||
+      !['available', 'exhausted', 'unavailable'].includes(
+        String(apify['state']),
+      ) ||
+      (apify['state'] !== 'unavailable' &&
+        !['limit_usd', 'used_usd', 'remaining_usd'].every((key) =>
+          amount(apify[key]),
+        )) ||
+      (apify['checked_at'] !== undefined && !date(apify['checked_at'])) ||
+      (apify['period_end_at'] !== undefined && !date(apify['period_end_at'])))
+  )
+    throw new Error('Invalid Apify account status');
+  if (
+    value['apify_blocked_at'] !== undefined &&
+    !date(value['apify_blocked_at'])
+  )
+    throw new Error('Invalid Apify blocking date');
   return value as unknown as AutomationStatus;
 }
