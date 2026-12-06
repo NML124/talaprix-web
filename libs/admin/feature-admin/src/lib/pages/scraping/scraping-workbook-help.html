@@ -12,7 +12,7 @@
       role="region"
       aria-label="Modèle Excel à faire défiler horizontalement"
     >
-      <table class="w-max min-w-[1040px] border-collapse text-left text-sm">
+      <table class="w-max min-w-[1260px] border-collapse text-left text-sm">
         <caption class="p-3 text-left text-[var(--text-2)]">
           Exemples fictifs : remplacez les noms et les liens par ceux de vos
           vendeurs.
@@ -24,35 +24,28 @@
           <col class="w-56" />
           <col class="w-56" />
           <col class="w-56" />
+          <col class="w-56" />
         </colgroup>
         <thead class="bg-[var(--surface-muted)]">
           <tr>
-            <th class="border border-[var(--line)] p-3" scope="col" rowspan="2">
-              Ligne
+            <th class="border border-[var(--line)] p-3" scope="col"></th>
+            <th class="border border-[var(--line)] p-3 text-center" scope="col">
+              A
             </th>
-            <th class="border border-[var(--line)] p-3" scope="col" rowspan="2">
-              A · Noms du vendeur
+            <th class="border border-[var(--line)] p-3 text-center" scope="col">
+              B
             </th>
-            <th
-              class="border border-[var(--line)] p-3 text-center font-medium"
-              scope="colgroup"
-              colspan="4"
-            >
-              Sources
+            <th class="border border-[var(--line)] p-3 text-center" scope="col">
+              C
             </th>
-          </tr>
-          <tr>
-            <th class="border border-[var(--line)] p-3 font-medium" scope="col">
-              B · Web
+            <th class="border border-[var(--line)] p-3 text-center" scope="col">
+              D
             </th>
-            <th class="border border-[var(--line)] p-3 font-medium" scope="col">
-              C · Instagram
+            <th class="border border-[var(--line)] p-3 text-center" scope="col">
+              E
             </th>
-            <th class="border border-[var(--line)] p-3 font-medium" scope="col">
-              D · Facebook
-            </th>
-            <th class="border border-[var(--line)] p-3 font-medium" scope="col">
-              E · Tiktok
+            <th class="border border-[var(--line)] p-3 text-center" scope="col">
+              F
             </th>
           </tr>
         </thead>
@@ -65,20 +58,22 @@
               class="border border-[var(--line)] p-3 text-center align-middle"
               rowspan="2"
             >
-              Nom fusionné sur A1:A2
+              Noms du vendeur
             </td>
             <td class="border border-[var(--line)] p-3 text-center" colspan="4">
-              Sources fusionnées sur B1:E1
+              Sources
             </td>
+            <td class="border border-[var(--line)] p-3"></td>
           </tr>
           <tr>
             <th class="border border-[var(--line)] p-3 font-medium" scope="row">
               2
             </th>
-            <td class="border border-[var(--line)] p-3">B · Web</td>
-            <td class="border border-[var(--line)] p-3">C · Instagram</td>
-            <td class="border border-[var(--line)] p-3">D · Facebook</td>
-            <td class="border border-[var(--line)] p-3">E · Tiktok</td>
+            <td class="border border-[var(--line)] p-3">Web</td>
+            <td class="border border-[var(--line)] p-3">Instagram</td>
+            <td class="border border-[var(--line)] p-3">Facebook</td>
+            <td class="border border-[var(--line)] p-3">Tiktok</td>
+            <td class="border border-[var(--line)] p-3"></td>
           </tr>
           <tr>
             <th class="border border-[var(--line)] p-3 font-medium" scope="row">
@@ -95,6 +90,7 @@
               https://www.facebook.com/boutique.exemple
             </td>
             <td class="border border-[var(--line)] p-3"></td>
+            <td class="border border-[var(--line)] p-3"></td>
           </tr>
           <tr>
             <th class="border border-[var(--line)] p-3 font-medium" scope="row">
@@ -109,6 +105,7 @@
             <td class="border border-[var(--line)] p-3 break-all">
               https://www.tiktok.com/@boutique.b
             </td>
+            <td class="border border-[var(--line)] p-3"></td>
           </tr>
         </tbody>
       </table>

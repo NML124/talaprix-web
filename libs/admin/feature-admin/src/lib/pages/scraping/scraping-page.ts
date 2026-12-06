@@ -105,7 +105,8 @@ const sheets: ReadonlyArray<{
 })
 export class ScrapingPage {
   readonly #injector = inject(Injector);
-  private readonly collection = viewChild<ElementRef<HTMLElement>>('collection');
+  private readonly collection =
+    viewChild<ElementRef<HTMLElement>>('collection');
   readonly #api = inject(ScrapingReviewApi);
   readonly #route = inject(ActivatedRoute);
   readonly #router = inject(Router);
