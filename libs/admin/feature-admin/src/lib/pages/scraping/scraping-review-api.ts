@@ -63,6 +63,14 @@ export class ScrapingReviewApi {
     });
   }
 
+  automation(signal?: AbortSignal): Promise<unknown> {
+    return this.#functions.get(
+      'admin-scraping-review',
+      { resource: 'automation' },
+      signal,
+    );
+  }
+
   overview(): Promise<WorkbookOverview> {
     return this.#functions.get<WorkbookOverview>('admin-scraping-review', {
       resource: 'overview',

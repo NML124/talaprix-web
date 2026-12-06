@@ -1,4 +1,5 @@
-import { TableView } from '../../ui/table-view';
+import { ScrapingWatchStatus } from '../scraping/scraping-watch-status';
+import { AdminRecentProducts } from './admin-recent-products';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -57,7 +58,8 @@ interface UsageSnapshot {
 @Component({
   selector: 'tp-admin-live-overview',
   imports: [
-    TableView,
+    AdminRecentProducts,
+    ScrapingWatchStatus,
     RouterLink,
     PageHeader,
     AdminRecentSections,

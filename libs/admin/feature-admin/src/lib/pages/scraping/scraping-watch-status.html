@@ -1,0 +1,116 @@
+<section
+  class="tp-card px-5 py-4"
+  aria-label="Suivi de la veille"
+  aria-live="polite"
+>
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h2 class="m-0 text-base font-medium">Veille automatique</h2>
+    <div class="flex items-center gap-3">
+      @if(compact()) {<a
+        class="text-sm text-[var(--brand)] underline underline-offset-4"
+        routerLink="/admin/scraping"
+        >Voir le suivi</a
+      >}
+      <button
+        type="button"
+        class="tp-btn tp-btn--secondary"
+        [disabled]="loading()"
+        [attr.aria-busy]="loading()"
+        (click)="load()"
+        aria-label="Actualiser le suivi de la veille"
+      >
+        {{loading() ? 'Actualisation…' : 'Actualiser'}}
+      </button>
+    </div>
+  </div>
+  @if(error()) {
+  <p class="mt-3 mb-0 text-sm text-[var(--warning)]" role="status">
+    État de la veille indisponible. Réessayez dans un instant.
+  </p>
+  } @else if(status(); as s) {
+  <div class="mt-3 flex flex-wrap items-center gap-3">
+    <span
+      class="tp-badge"
+      [class.tp-badge--teal]="running()>0"
+      [class.tp-badge--gray]="running()===0"
+      >{{title()}}</span
+    >
+    <span class="text-sm text-[var(--text-2)]"
+      >{{s.active_sources}} canaux programmés</span
+    >
+  </div>
+  @if(s.activity; as a) {
+  <p class="mt-2 mb-0 text-sm text-[var(--text-2)]">
+    @if (running() > 0) { {{ a.running_collections }} collecte(s) et {{
+    a.running_price_checks }} vérification(s) de prix en cours. } @else if
+    ((s.budget.enabled && s.active_sources) || a.watched_offers) { Aucune tâche
+    en cours à ce contrôle. } @else { Aucune veille active configurée. } @if
+    (a.queued_collections) { {{ a.queued_collections }} collecte(s) en attente.
+    }
+  </p>
+  @if(!s.budget.enabled) {
+  <p class="mt-2 mb-0 text-sm text-[var(--warning)]">
+    Les collectes des fournisseurs connus sont suspendues. La veille des offres
+    déjà inscrites reste indépendante.
+  </p>
+  } @if(s.budget.enabled && s.budget.remaining_usd <= 0) {
+  <p class="mt-2 mb-0 text-sm text-[var(--warning)]">
+    Plafond quotidien atteint : les nouvelles opérations payantes attendent le
+    prochain budget. Les contrôles gratuits restent possibles.
+  </p>
+  }
+  <div class="mt-4 flex flex-wrap gap-x-8 gap-y-3 text-sm">
+    <div>
+      <span class="block text-xs text-[var(--text-2)]"
+        >Offres inscrites à la veille</span
+      ><span>{{a.watched_offers}}</span>
+    </div>
+    <div>
+      <span class="block text-xs text-[var(--text-2)]"
+        >Dernier contrôle de prix</span
+      ><span
+        >{{a.last_price_check_at ? (a.last_price_check_at | date:'dd/MM/yyyy
+        HH:mm:ss') : 'Aucun contrôle enregistré'}}</span
+      >
+    </div>
+    <div>
+      <span class="block text-xs text-[var(--text-2)]"
+        >Dernière collecte terminée</span
+      ><span
+        >{{a.last_collection_at ? (a.last_collection_at | date:'dd/MM/yyyy
+        HH:mm') : 'Aucune collecte enregistrée'}}</span
+      >
+    </div>
+    <div>
+      <span class="block text-xs text-[var(--text-2)]"
+        >Prochaine collecte programmée</span
+      ><span
+        >{{a.next_collection_at ? (a.next_collection_at | date:'dd/MM/yyyy
+        HH:mm') : 'Aucune collecte programmée'}}</span
+      >
+    </div>
+  </div>
+  } @else {
+  <p class="mt-2 mb-0 text-sm text-[var(--text-2)]">
+    Le détail de l’activité est momentanément indisponible.
+  </p>
+  } @if(!compact()) {
+  <div
+    class="mt-4 border-t border-[var(--line)] pt-3 text-sm text-[var(--text-2)]"
+  >
+    Budget engagé aujourd’hui : {{usd(s.budget.accounted_usd)}} /
+    {{usd(s.budget.cap_usd)}} · Disponible : {{usd(s.budget.remaining_usd)}}.
+    <p class="mt-1 mb-0 text-xs">
+      Le montant engagé inclut les réservations de sécurité ; ce n’est pas le
+      coût facturé. Les collectes web gratuites restent prioritaires.
+    </p>
+  </div>
+  }
+  <p class="mt-3 mb-0 text-xs text-[var(--text-3)]">
+    Suivi actualisé toutes les 30 secondes · {{updatedAt() | date:'HH:mm:ss'}}
+    (heure locale).
+  </p>
+  } @else {
+  <p class="mt-3 mb-0 text-sm text-[var(--text-2)]">Chargement de la veille…</p>
+  }
+</section>

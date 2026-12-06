@@ -1,0 +1,69 @@
+<div class="tp-row">
+  <section class="tp-card tp-col-2" aria-labelledby="recent-title">
+    <div class="tp-card-head">
+      <div>
+        <h2 class="tp-card-title" id="recent-title">Produits récents</h2>
+      </div>
+      <a
+        class="tp-btn tp-btn--secondary tp-btn--sm"
+        routerLink="/admin/catalogue"
+        >Ouvrir le catalogue</a
+      >
+    </div>
+    <div class="workbook-table-wrap tp-grid-scroll">
+      <tp-table-view
+        #view1
+        [rows]="rows()"
+        sortKey="name"
+        [chronological]="false"
+      />
+      <table class="workbook-table tp-grid">
+        <thead>
+          <tr>
+            <th>Produit</th>
+            <th>Catégorie</th>
+            <th class="tp-record-link-column">Fiche</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (product of view1.visible(); track product.id) {
+          <tr>
+            <td><strong>{{ product.name }}</strong></td>
+            <td>
+              <span class="tp-badge tp-badge--gray"
+                >{{ product.category || 'Non précisée' }}</span
+              >
+            </td>
+            <td>
+              <a routerLink="/admin/catalogue"
+                >Voir
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 16 16"
+                  width="16"
+                  height="16"
+                  fill="none"
+                >
+                  <path
+                    d="m6 3 5 5-5 5"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  /></svg
+              ></a>
+            </td>
+          </tr>
+          } @empty {
+          <tr>
+            <td colspan="3">
+              {{ status() === 'loading' ? 'Chargement des produits…' : 'Aucun
+              produit disponible.' }}
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
