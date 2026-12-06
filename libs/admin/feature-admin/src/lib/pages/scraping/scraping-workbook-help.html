@@ -1,0 +1,136 @@
+<tp-admin-dialog title="Format du fichier de vendeurs" (closed)="closed.emit()">
+  <div class="grid min-w-0 gap-5 text-sm leading-relaxed">
+    <p>
+      Enregistrez un fichier <strong>.xlsx</strong> de 8 Mo maximum et nommez la
+      feuille <strong>Vendeurs</strong>. La cellule A1:A2 est fusionnée pour «
+      Noms du vendeur » et B1:E1 pour « Sources ». Les vendeurs commencent à la
+      ligne 3.
+    </p>
+    <div
+      class="max-w-full overflow-x-auto rounded-xl border border-[var(--line)]"
+      tabindex="0"
+      role="region"
+      aria-label="Modèle Excel à faire défiler horizontalement"
+    >
+      <table class="w-max min-w-[1260px] border-collapse text-left text-sm">
+        <caption class="p-3 text-left text-[var(--text-2)]">
+          Exemples fictifs : remplacez les noms et les liens par ceux de vos
+          vendeurs.
+        </caption>
+        <colgroup>
+          <col class="w-16" />
+          <col class="w-56" />
+          <col class="w-56" />
+          <col class="w-56" />
+          <col class="w-56" />
+          <col class="w-56" />
+          <col class="w-56" />
+        </colgroup>
+        <thead class="bg-[var(--surface-muted)]">
+          <tr>
+            <th class="border border-[var(--line)] p-3" scope="col"></th>
+            <th class="border border-[var(--line)] p-3 text-center" scope="col">
+              A
+            </th>
+            <th class="border border-[var(--line)] p-3 text-center" scope="col">
+              B
+            </th>
+            <th class="border border-[var(--line)] p-3 text-center" scope="col">
+              C
+            </th>
+            <th class="border border-[var(--line)] p-3 text-center" scope="col">
+              D
+            </th>
+            <th class="border border-[var(--line)] p-3 text-center" scope="col">
+              E
+            </th>
+            <th class="border border-[var(--line)] p-3 text-center" scope="col">
+              F
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th class="border border-[var(--line)] p-3 font-medium" scope="row">
+              1
+            </th>
+            <td
+              class="border border-[var(--line)] p-3 text-center align-middle"
+              rowspan="2"
+            >
+              Noms du vendeur
+            </td>
+            <td class="border border-[var(--line)] p-3 text-center" colspan="4">
+              Sources
+            </td>
+            <td class="border border-[var(--line)] p-3"></td>
+          </tr>
+          <tr>
+            <th class="border border-[var(--line)] p-3 font-medium" scope="row">
+              2
+            </th>
+            <td class="border border-[var(--line)] p-3">Web</td>
+            <td class="border border-[var(--line)] p-3">Instagram</td>
+            <td class="border border-[var(--line)] p-3">Facebook</td>
+            <td class="border border-[var(--line)] p-3">Tiktok</td>
+            <td class="border border-[var(--line)] p-3"></td>
+          </tr>
+          <tr>
+            <th class="border border-[var(--line)] p-3 font-medium" scope="row">
+              3
+            </th>
+            <td class="border border-[var(--line)] p-3">Boutique A</td>
+            <td class="border border-[var(--line)] p-3 break-all">
+              https://example.com
+            </td>
+            <td class="border border-[var(--line)] p-3 break-all">
+              https://instagram.com/boutique.a
+            </td>
+            <td class="border border-[var(--line)] p-3 break-all">
+              https://www.facebook.com/boutique.exemple
+            </td>
+            <td class="border border-[var(--line)] p-3"></td>
+            <td class="border border-[var(--line)] p-3"></td>
+          </tr>
+          <tr>
+            <th class="border border-[var(--line)] p-3 font-medium" scope="row">
+              4
+            </th>
+            <td class="border border-[var(--line)] p-3">Boutique B</td>
+            <td class="border border-[var(--line)] p-3 break-all">
+              https://example.org
+            </td>
+            <td class="border border-[var(--line)] p-3"></td>
+            <td class="border border-[var(--line)] p-3"></td>
+            <td class="border border-[var(--line)] p-3 break-all">
+              https://www.tiktok.com/@boutique.b
+            </td>
+            <td class="border border-[var(--line)] p-3"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="list-disc space-y-2 pl-5 text-[var(--text-2)]">
+      <li>
+        Gardez les quatre colonnes de sources dans cet ordre, même si certaines
+        cellules restent vides.
+      </li>
+      <li>
+        Chaque vendeur doit avoir un nom unique et au moins un lien complet
+        commençant par https://.
+      </li>
+      <li>
+        Utilisez les liens des profils ou pages vendeurs dans la colonne du bon
+        réseau.
+      </li>
+      <li>
+        Ne partagez pas le même lien entre deux vendeurs. Utilisez du texte sans
+        formule Excel.
+      </li>
+    </ul>
+    <p class="text-[var(--text-2)]">
+      « Vérifier le fichier » contrôle sa structure sans lancer de collecte
+      payante.
+    </p>
+  </div>
+</tp-admin-dialog>

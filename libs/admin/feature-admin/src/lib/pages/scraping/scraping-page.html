@@ -30,6 +30,16 @@
       </button>
     </tp-admin-page-header>
 
+    @if (active() === 'pilot') {
+    <section
+      #collection
+      tabindex="-1"
+      aria-label="Préparation de la collecte"
+      class="scraping-preparation"
+    >
+      <tp-scraping-pilot-sheet />
+    </section>
+    } @else {
     <tp-scraping-watch-status />
 
     @if (overviewError()) {
@@ -120,5 +130,6 @@
       <tp-scraping-journal-sheet /> } @case ('pilot') {
       <tp-scraping-pilot-sheet /> } }
     </div>
+    }
   </div>
 </div>
