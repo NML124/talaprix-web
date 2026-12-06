@@ -79,6 +79,23 @@ describe('UsersFeatureAuth', () => {
     expect(content).not.toContain('Continuer avec Google');
   });
 
+  it('renders the private design and links directly to the production legal pages', () => {
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.querySelector('.tp-auth')).toBeTruthy();
+    expect(page.querySelector('.tp-hero')).toBeTruthy();
+    expect(page.querySelector('.auth-brand-masthead')).toBeNull();
+    expect(page.textContent).not.toContain('Espace sécurisé');
+    expect(
+      page.querySelector<HTMLAnchorElement>('.tp-auth-legal a')?.href,
+    ).toBe('https://talaprix.com/conditions-utilisation');
+    expect(
+      page.querySelectorAll<HTMLAnchorElement>('.tp-auth-legal a')[1].href,
+    ).toBe('https://talaprix.com/confidentialite');
+    expect(
+      page.querySelector<HTMLInputElement>('#auth-email')?.autocomplete,
+    ).toBe('email');
+  });
+
   it('authenticates a local demo OTP without calling Supabase', async () => {
     const page = fixture.nativeElement as HTMLElement;
     const email = page.querySelector<HTMLInputElement>('#auth-email');
@@ -136,7 +153,34 @@ describe('UsersFeatureAuth', () => {
       .querySelector('form')
       ?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     await fixture.whenStable();
-    expect(signInWithOtp).toHaveBeenCalled();
+    expect(signInWithOtp).toHaveBeenCalledExactlyOnceWith({
+      email: 'admin@talaprix.com',
+      options: {
+        shouldCreateUser: false,
+        emailRedirectTo: new URL('/auth', window.location.origin).toString(),
+      },
+    });
+    fixture.detectChanges();
+    expect(page.querySelector('.tp-hero')).toBeTruthy();
+    expect(page.querySelector('h2')?.textContent).toContain(
+      'Vérifiez votre email',
+    );
+    verifyOtp.mockResolvedValue({ error: null });
+    const otpInputs =
+      page.querySelectorAll<HTMLInputElement>('[id^="auth-otp-"]');
+    '123456'.split('').forEach((digit, i) => {
+      otpInputs[i].value = digit;
+      otpInputs[i].dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    page
+      .querySelector('form')
+      ?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await fixture.whenStable();
+    expect(verifyOtp).toHaveBeenCalledExactlyOnceWith({
+      email: 'admin@talaprix.com',
+      token: '123456',
+      type: 'email',
+    });
     expect(authenticateDemo).not.toHaveBeenCalled();
   });
 });

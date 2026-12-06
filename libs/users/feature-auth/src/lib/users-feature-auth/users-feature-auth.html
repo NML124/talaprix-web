@@ -1,14 +1,17 @@
-<main class="h-[100svh] overflow-hidden bg-white text-[#182a26]">
+<main
+  [class.tp-auth]="privatePortal"
+  class="h-[100svh] overflow-hidden bg-white text-[#182a26]"
+>
   <section
-    class="grid h-full min-h-0 w-full grid-rows-[auto_minmax(0,1fr)] lg:grid-cols-2 lg:grid-rows-1"
+    class="tp-auth-layout grid h-full min-h-0 w-full grid-rows-[auto_minmax(0,1fr)] lg:grid-cols-2 lg:grid-rows-1"
     aria-label="Connexion TalaPrix"
   >
     <lib-auth-brand-panel [privatePortal]="privatePortal" />
 
     <div
-      class="flex items-center justify-center px-5 py-4 sm:px-8 lg:h-full lg:px-14 lg:py-8"
+      class="tp-auth-panel flex items-center justify-center px-5 py-4 sm:px-8 lg:h-full lg:px-14 lg:py-8"
     >
-      <div class="w-full max-w-[390px]">
+      <div class="tp-auth-form w-full max-w-[390px]">
         @if (!privatePortal) {
         <a
           routerLink="/"
@@ -24,36 +27,46 @@
         </a>
         }
 
-        <div class="mb-8">
+        <div class="tp-auth-heading mb-8">
+          @if(!privatePortal) {
           <p
             class="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#078775]"
           >
             Espace sécurisé
           </p>
+          } @if(privatePortal) {
+          <h2>
+            {{ otpRequested() ? 'Vérifiez votre email' : 'Content de vous
+            revoir' }}
+          </h2>
+          } @else {
           <h1
             class="text-[27px] font-semibold leading-tight tracking-[-0.035em] text-[#1d2b27] sm:text-[30px]"
           >
             {{ otpRequested() ? 'Vérifiez votre email' : 'Content de vous
             revoir' }}
           </h1>
-          <p class="mt-2 text-sm leading-6 text-[#687873]">
+          }
+          <p class="tp-auth-lead mt-2 text-sm leading-6 text-[#687873]">
             @if (otpRequested()) { Entrez le code à 6 chiffres envoyé à
             <span class="font-semibold text-[#344943]">{{ email }}</span>. }
             @else { Saisissez votre adresse email pour recevoir un code de
-            connexion<span class="max-lg:hidden"> à usage unique</span>. }
+            connexion<span [class.max-lg:hidden]="!privatePortal">
+              à usage unique</span
+            >. }
           </p>
         </div>
 
-        @if (error()) {
+        @if (error() && !privatePortal) {
         <div
-          class="mb-4 rounded-xl border border-[#e8b9b5] bg-[#fff4f2] px-4 py-3 text-sm leading-5 text-[#a13b32]"
+          class="tp-auth-error mb-4 rounded-xl border border-[#e8b9b5] bg-[#fff4f2] px-4 py-3 text-sm leading-5 text-[#a13b32]"
           role="alert"
         >
           {{ error() }}
         </div>
         } @if (info()) {
         <div
-          class="mb-4 rounded-xl border border-[#b9e2d8] bg-[#eff9f6] px-4 py-3 text-sm leading-5 text-[#176a5e]"
+          class="tp-auth-info mb-4 rounded-xl border border-[#b9e2d8] bg-[#eff9f6] px-4 py-3 text-sm leading-5 text-[#176a5e]"
           role="status"
         >
           {{ info() }}
@@ -66,7 +79,7 @@
               class="mb-2 block text-sm font-semibold text-[#344943]"
               >Adresse email</label
             >
-            <div class="relative">
+            <div class="tp-auth-field relative">
               <svg
                 lucideMail
                 size="17"
@@ -86,6 +99,9 @@
             </div>
           </div>
 
+          @if(privatePortal && error()) {
+          <p class="tp-auth-error" role="alert">{{error()}}</p>
+          }
           <button
             type="submit"
             class="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#009f88] px-5 text-sm font-semibold text-white transition hover:bg-[#078775] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#009f88]/25 disabled:cursor-wait disabled:opacity-60"
@@ -125,6 +141,9 @@
             />
             }
           </div>
+          @if(privatePortal && error()) {
+          <p class="tp-auth-error" role="alert">{{error()}}</p>
+          }
           <button
             type="submit"
             class="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#009f88] px-5 text-sm font-semibold text-white transition hover:bg-[#078775] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#009f88]/25 disabled:cursor-wait disabled:opacity-60"
@@ -195,7 +214,9 @@
         </p>
         }
 
-        <p class="mt-6 text-center text-[11px] leading-5 text-[#87948f]">
+        <p
+          class="tp-auth-legal mt-6 text-center text-[11px] leading-5 text-[#87948f]"
+        >
           En continuant, vous acceptez nos
           <a
             href="https://talaprix.com/conditions-utilisation"

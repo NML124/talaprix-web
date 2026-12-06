@@ -3,7 +3,11 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 @Component({
   selector: 'lib-auth-brand-panel',
   templateUrl: './auth-brand-panel.html',
-  styleUrls: ['./auth-brand-panel.css', './auth-brand-panel-motion.css'],
+  styleUrls: [
+    './auth-brand-panel.css',
+    './auth-brand-panel-motion.css',
+    './auth-brand-private.css',
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AuthBrandPanel {
