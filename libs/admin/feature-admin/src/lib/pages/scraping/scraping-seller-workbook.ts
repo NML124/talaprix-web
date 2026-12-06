@@ -11,6 +11,7 @@ import { AdminSelect } from '../../ui/admin-select';
 import { AdminDateCard } from '../../ui/admin-date-card';
 import { ScrapingReviewApi, type CampaignLimits } from './scraping-review-api';
 import { ScrapingWorkbookUpload } from './scraping-workbook-upload';
+import { ScrapingWorkbookHelp } from './scraping-workbook-help';
 
 @Component({
   selector: 'tp-scraping-seller-workbook',
@@ -19,6 +20,7 @@ import { ScrapingWorkbookUpload } from './scraping-workbook-upload';
     AdminSelect,
     AdminDateCard,
     ScrapingWorkbookUpload,
+    ScrapingWorkbookHelp,
     LucideFileCheck,
   ],
   templateUrl: './scraping-seller-workbook.html',
@@ -36,6 +38,7 @@ export class ScrapingSellerWorkbook {
   protected budgetConfirmed = false;
   protected readonly busy = signal(false);
   protected readonly error = signal('');
+  protected readonly showFormat = signal(false);
   protected readonly preview = signal<Record<string, unknown> | null>(null);
   protected readonly launched = signal(false);
   #intake = '';
@@ -111,7 +114,9 @@ export class ScrapingSellerWorkbook {
     } catch (error) {
       this.error.set(
         error instanceof Error
-          ? error.message
+          ? error.message === 'Archive Excel invalide.'
+            ? 'Le contenu du fichier ne correspond pas au format attendu. Consultez le format et les exemples ci-dessous.'
+            : error.message
           : 'Impossible de vérifier le fichier.',
       );
     } finally {

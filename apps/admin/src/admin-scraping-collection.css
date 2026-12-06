@@ -30,9 +30,25 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 18%, transparent);
 }
 .admin-app .tp-admin tp-scraping-workbook-upload {
+  position: relative;
   display: block;
   width: 100%;
   min-width: 0;
+}
+.admin-app .scraping-preparation {
+  min-width: 0;
+  scroll-margin-top: 84px;
+}
+.admin-app .scraping-preparation > tp-scraping-pilot-sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+.admin-app .scraping-collection-note {
+  margin: 16px 0 0;
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.6;
 }
 .admin-app .tp-admin .scraping-collection-heading {
   display: flex;

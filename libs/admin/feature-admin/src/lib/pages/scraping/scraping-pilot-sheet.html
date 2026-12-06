@@ -18,24 +18,26 @@
 
   <div class="workbook-pilot-fields">
     <label
-      >Publications par canal
+      >Maximum de publications par canal
       <input
         class="input"
         type="number"
         min="20"
         max="100"
+        aria-describedby="pilot-limits-help"
         [(ngModel)]="posts"
         [disabled]="busy() || launchLocked()"
         (ngModelChange)="invalidatePreview()"
       />
     </label>
     <label
-      >Période en jours
+      >Rechercher sur les derniers jours
       <input
         class="input"
         type="number"
         min="30"
         max="730"
+        aria-describedby="pilot-limits-help"
         [(ngModel)]="days"
         [disabled]="busy() || launchLocked()"
         (ngModelChange)="invalidatePreview()"
@@ -54,6 +56,11 @@
       />
     </label>
   </div>
+  <p id="pilot-limits-help" class="scraping-collection-note">
+    Au maximum {{ posts }} publications par canal sur les {{ days }} derniers
+    jours. Si la période en contient davantage, la collecte sera partielle. Le
+    plafond budgétaire peut aussi arrêter la collecte plus tôt.
+  </p>
   <div class="scraping-collection-actions">
     <button
       class="btn btn-secondary"
@@ -175,8 +182,9 @@
   <div class="workbook-pilot-status">
     <h3>Suivre une campagne</h3>
     <p class="muted small">
-      L’identifiant est rempli au lancement. Vous pouvez aussi retrouver une
-      campagne en saisissant son identifiant.
+      L’identifiant est créé et rempli automatiquement au lancement.
+      Conservez-le pour retrouver cette campagne ici, puis cliquez sur l’icône
+      d’actualisation.
     </p>
     <div class="workbook-pilot-status-row">
       <input

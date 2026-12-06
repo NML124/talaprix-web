@@ -113,4 +113,16 @@
     ».
   </p>
   } }
+  <div class="scraping-collection-actions">
+    <button
+      class="btn btn-secondary"
+      type="button"
+      (click)="showFormat.set(true)"
+    >
+      Voir le format attendu et les exemples
+    </button>
+  </div>
 </section>
+@if (showFormat()) {
+<tp-scraping-workbook-help (closed)="showFormat.set(false)" />
+}

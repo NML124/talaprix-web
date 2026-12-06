@@ -30,6 +30,17 @@
       </button>
     </tp-admin-page-header>
 
+    @if (active() === 'pilot') {
+    <section
+      #collection
+      tabindex="-1"
+      aria-label="Préparation de la collecte"
+      class="scraping-preparation"
+    >
+      <tp-scraping-pilot-sheet />
+    </section>
+    }
+
     <tp-scraping-watch-status />
 
     @if (overviewError()) {
@@ -117,8 +128,7 @@
       @case ('media') { <tp-scraping-media-sheet /> } @case ('review') {
       <tp-scraping-candidates-sheet mode="review" /> } @case ('publication') {
       <tp-scraping-publication-sheet /> } @case ('journal') {
-      <tp-scraping-journal-sheet /> } @case ('pilot') {
-      <tp-scraping-pilot-sheet /> } }
+      <tp-scraping-journal-sheet /> } }
     </div>
   </div>
 </div>

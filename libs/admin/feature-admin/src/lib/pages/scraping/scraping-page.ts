@@ -1,9 +1,13 @@
 import { ScrapingWatchStatus } from './scraping-watch-status';
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
+  Injector,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PageHeader } from '../../ui/page-header';
@@ -100,6 +104,8 @@ const sheets: ReadonlyArray<{
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScrapingPage {
+  readonly #injector = inject(Injector);
+  private readonly collection = viewChild<ElementRef<HTMLElement>>('collection');
   readonly #api = inject(ScrapingReviewApi);
   readonly #route = inject(ActivatedRoute);
   readonly #router = inject(Router);
@@ -136,6 +142,16 @@ export class ScrapingPage {
 
   protected setSheet(sheet: Sheet): void {
     this.active.set(sheet);
+    if (sheet === 'pilot') {
+      afterNextRender(
+        () => {
+          const section = this.collection()?.nativeElement;
+          section?.focus({ preventScroll: true });
+          section?.scrollIntoView({ block: 'start', behavior: 'instant' });
+        },
+        { injector: this.#injector },
+      );
+    }
     void this.#router.navigate([], {
       relativeTo: this.#route,
       queryParams: { tab: sheet },
