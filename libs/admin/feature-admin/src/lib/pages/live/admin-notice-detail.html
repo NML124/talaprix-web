@@ -1,0 +1,32 @@
+@let notice = notification();
+<tp-admin-dialog [title]="notice.title" (closed)="closed.emit()">
+  <p class="muted small">
+    Reçue le {{ notice.created_at | date:'dd/MM/yyyy HH:mm' }}
+  </p>
+  <p class="notification-detail-content">{{ notice.content }}</p>
+  @if (detailRows(notice).length) {
+  <dl class="admin-notice-detail-facts">
+    @for (item of detailRows(notice); track item.key) {
+    <div>
+      <dt>{{ item.key }}</dt>
+      <dd>{{ item.value }}</dd>
+    </div>
+    }
+  </dl>
+  }
+  <div class="toolbar dialog-actions">
+    <button type="button" class="btn btn-secondary" (click)="closed.emit()">
+      Fermer
+    </button>
+    @if (inbox.supportsReadActions()) {
+    <button
+      type="button"
+      class="btn btn-secondary"
+      [disabled]="inbox.actionBusy()"
+      (click)="toggleRead(notice)"
+    >
+      {{ notice.is_read ? 'Marquer comme non lue' : 'Marquer comme lue' }}
+    </button>
+    }
+  </div>
+</tp-admin-dialog>
