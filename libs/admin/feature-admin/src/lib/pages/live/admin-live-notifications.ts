@@ -21,6 +21,8 @@ import {
 import { AdminDialog } from '../../ui/admin-dialog';
 import { PageHeader } from '../../ui/page-header';
 import { AdminLivePagination } from './admin-live-pagination';
+import { ShopRequestStatus } from './shop-request-status';
+import { AdminNoticeDetail } from './admin-notice-detail';
 
 @Component({
   selector: 'tp-admin-live-notifications',
@@ -29,6 +31,7 @@ import { AdminLivePagination } from './admin-live-pagination';
       'tp-admin tp-page tp-admin-notifications grid min-w-0 content-start gap-5',
   },
   imports: [
+    AdminNoticeDetail,
     TableView,
     DatePipe,
     PageHeader,
@@ -39,11 +42,13 @@ import { AdminLivePagination } from './admin-live-pagination';
     LucideMapPin,
     LucideTrash2,
   ],
+  providers: [ShopRequestStatus],
   templateUrl: './admin-live-notifications.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminLiveNotifications {
   readonly #functions = inject(SupabaseFunctions);
+  protected readonly requestStatus = inject(ShopRequestStatus);
   protected readonly inbox = inject(AdminNotificationStore);
   protected readonly pendingDelete = signal<AdminNotification | null>(null);
   protected readonly shopRequest = signal<AdminNotification | null>(null);
@@ -52,7 +57,6 @@ export class AdminLiveNotifications {
   protected readonly rejectionReason = signal('');
   protected readonly requestBusy = signal(false);
   protected readonly requestError = signal('');
-  protected readonly requestNotice = signal('');
 
   constructor() {
     void this.inbox.load(1);
@@ -66,10 +70,10 @@ export class AdminLiveNotifications {
     const data = notice.data ?? {};
     if (this.text(data, 'user_id') && this.text(data, 'shop_name')) {
       this.requestError.set('');
-      this.requestNotice.set('');
       this.rejectionReason.set('');
       this.rejectingRequest.set(false);
       this.shopRequest.set(notice);
+      void this.requestStatus.check(notice);
     } else this.noticeDetail.set(notice);
     if (!notice.is_read && this.inbox.supportsReadActions()) {
       try {
@@ -104,22 +108,6 @@ export class AdminLiveNotifications {
       : [];
   }
 
-  protected detailRows(
-    notice: AdminNotification,
-  ): readonly { key: string; value: string }[] {
-    return Object.entries(notice.data ?? {}).map(([key, value]) => ({
-      key,
-      value:
-        value === null || value === undefined
-          ? '—'
-          : typeof value === 'string'
-            ? value
-            : typeof value === 'object'
-              ? JSON.stringify(value)
-              : String(value),
-    }));
-  }
-
   protected shopImage(): string {
     const value = this.shopValue('picture_url');
     return /^https:\/\//i.test(value) ? value : '';
@@ -151,7 +139,13 @@ export class AdminLiveNotifications {
       );
       return;
     }
+    if (this.requestBusy() || this.requestStatus.locked()) return;
     await this.runShopRequestAction(async () => {
+      if (
+        !(await this.requestStatus.check(notice)) ||
+        this.shopRequest() !== notice
+      )
+        return;
       await this.#functions.post('promote-user-to-shop', {
         user_id: this.text(data, 'user_id'),
         shop_name: this.text(data, 'shop_name'),
@@ -167,23 +161,28 @@ export class AdminLiveNotifications {
         this.inbox.removeLocal(notice.notification_id);
         this.inbox.actionError.set('');
       }
-      this.requestNotice.set('La boutique a été validée.');
+      this.requestStatus.complete(notice, 'approved');
       this.inbox.removeLocal(notice.notification_id);
-      this.shopRequest.set(null);
     });
   }
 
   protected async rejectShopRequest(): Promise<void> {
     const notice = this.shopRequest();
     if (!notice) return;
+    if (this.requestBusy() || this.requestStatus.locked()) return;
     await this.runShopRequestAction(async () => {
+      if (
+        !(await this.requestStatus.check(notice)) ||
+        this.shopRequest() !== notice
+      )
+        return;
       await this.#functions.post('reject-shop-request', {
         notification_id: notice.notification_id,
         reason: this.rejectionReason().trim() || undefined,
       });
-      this.requestNotice.set('La demande de boutique a été refusée.');
+      this.requestStatus.complete(notice, 'rejected');
+      this.rejectingRequest.set(false);
       this.inbox.removeLocal(notice.notification_id);
-      this.shopRequest.set(null);
     });
   }
 
